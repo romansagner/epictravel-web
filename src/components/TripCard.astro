@@ -7,7 +7,7 @@ const stav = stavZajezdu(z);
 const hotel = hotelOf(z);
 const cena = z.ceny.totDouble || z.ceny.double;
 ---
-<a class="card" href={`/zajezdy/${z.slug}/`} data-country={z.country} data-month={z.od.slice(0, 7)}>
+<a class={`card${z.probehly ? ' card-past' : ''}`} href={`/zajezdy/${z.slug}/`} data-country={z.country} data-month={z.od.slice(0, 7)}>
   <div class="card-media">
     {cover ? <img src={cover.thumb} alt={titulZajezdu(z)} loading="lazy" width="720" height="450" /> : <div class="ph">{z.country}</div>}
     <div class="card-badges">
@@ -28,7 +28,7 @@ const cena = z.ceny.totDouble || z.ceny.double;
       {z.strava && <span>🍽 {z.strava}</span>}
     </div>
     <div class="card-price">
-      <span class="price"><small>od </small>{czk(cena)}</span>
+      <span class="price"><small>{z.probehly ? 'cena ' : 'od '}</small>{czk(cena)}</span>
       <small class="muted">za osobu{z.ceny.letenka ? ' vč. letenky' : ''}</small>
     </div>
   </div>

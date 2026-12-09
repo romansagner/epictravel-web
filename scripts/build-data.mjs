@@ -209,11 +209,14 @@ for (const p of places) {
 }
 await makeLogo();
 
-const today = new Date().toISOString().slice(0, 10);
+// ET_TODAY=2027-05-01 npm run build  -> umožní vyzkoušet archiv k jinému datu
+const today = process.env.ET_TODAY || new Date().toISOString().slice(0, 10);
 const zajezdy = [];
 for (const z of zajezdyAll) {
   const label = `Zájezd ${z.id} (${z.country}, ${z.od})`;
-  if (z.do && z.do < today) continue; // proběhlé zájezdy se nezobrazují
+  // proběhlé zájezdy zůstávají na webu v archivu
+  z.probehly = !!((z.do || z.od) < today);
+  z.status = z.probehly ? 'proběhlý' : 'budoucí';
   z.slug = `${slugify(z.country)}-${slugify(z.destinace || '')}-${z.od.slice(0, 7)}`;
   const hotel = z.hotel ? byName.get(`hotel:${z.hotel.toLowerCase()}`) : null;
   if (z.hotel && !hotel) warn(`${label}: hotel „${z.hotel}“ není v číselníku.`);
@@ -230,7 +233,7 @@ for (const z of zajezdyAll) {
     if (n !== z.noci) warn(`${label}: počet nocí ${z.noci} nesedí s termínem (${n}).`);
   }
   z.uzaverkaProsla = !!(z.uzaverka && z.uzaverka < today);
-  if (z.uzaverkaProsla) warn(`${label}: uzávěrka přihlášek ${z.uzaverka} už proběhla.`);
+  if (z.uzaverkaProsla && !z.probehly) warn(`${label}: uzávěrka přihlášek ${z.uzaverka} už proběhla.`);
   const c = z.ceny;
   if (c.double && c.letenka && c.totDouble && c.double + c.letenka !== c.totDouble) warn(`${label}: CENA_TOT_DOUBLE nesedí se součtem.`);
   zajezdy.push(z);
@@ -240,7 +243,7 @@ zajezdy.sort((a, b) => a.od.localeCompare(b.od));
 // země
 const countries = [...new Set(zajezdy.map((z) => z.country))].map((name) => ({ name, slug: slugify(name) }));
 
-const site = { generated: new Date().toISOString(), zajezdy, places, destinace, countries, warnings };
+const site = { today, generated: new Date().toISOString(), zajezdy, places, destinace, countries, warnings };
 fs.mkdirSync(path.dirname(OUT_JSON), { recursive: true });
 fs.writeFileSync(OUT_JSON, JSON.stringify(site, null, 2));
 

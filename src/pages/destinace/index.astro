@@ -1,10 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { countries, zajezdy, coverOf, hriste } from '../../lib/data';
+import { countries, zajezdy, vsechnyZajezdy, coverOf, hriste } from '../../lib/data';
 const items = countries.map((c) => {
   const trips = zajezdy.filter((z) => z.country === c.name);
-  const cover = trips.map(coverOf).find(Boolean) || hriste.find((h) => h.country === c.name && h.photos.length)?.photos[0];
-  return { ...c, trips, cover, dest: [...new Set(trips.map((t) => t.destinace).filter(Boolean))] };
+  const all = vsechnyZajezdy.filter((z) => z.country === c.name);
+  const cover = all.map(coverOf).find(Boolean) || hriste.find((h) => h.country === c.name && h.photos.length)?.photos[0];
+  return { ...c, trips, cover, dest: [...new Set(all.map((t) => t.destinace).filter(Boolean))] };
 });
 ---
 <Base title="Destinace" description="Golfové destinace Epic Travel.">
@@ -15,7 +16,7 @@ const items = countries.map((c) => {
       <div class="grid" style="margin-top:24px">
         {items.map((c) => <a class="card" href={`/destinace/${c.slug}/`}>
           <div class="card-media">{c.cover ? <img src={c.cover.thumb} alt={c.name} loading="lazy" /> : <div class="ph">{c.name}</div>}</div>
-          <div class="card-body"><h3>{c.name}</h3><div class="card-meta">{c.dest.join(', ')}</div><div class="card-meta">{c.trips.length} {c.trips.length === 1 ? 'zájezd' : c.trips.length < 5 ? 'zájezdy' : 'zájezdů'}</div></div>
+          <div class="card-body"><h3>{c.name}</h3><div class="card-meta">{c.dest.join(', ')}</div><div class="card-meta">{c.trips.length ? `${c.trips.length} ${c.trips.length === 1 ? 'zájezd' : c.trips.length < 5 ? 'zájezdy' : 'zájezdů'} v nabídce` : 'jen v archivu'}</div></div>
         </a>)}
       </div>
     </div>

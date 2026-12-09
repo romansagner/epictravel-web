@@ -14,7 +14,7 @@ Při sestavení se vypíšou upozornění (chybějící fotky, hotel/hřiště n
 - ZAJEZD: `ZOBRAZIT` (ne = zájezd se skryje), `STAV` (např. „Poslední místa“, „Obsazeno“)
 - CISELNIK (vpravo od TYP): `POPIS`, `JAMKY`, `PAR`
 
-Proběhlé zájezdy (DATUM_DO v minulosti) se nezobrazují.
+Proběhlé zájezdy (DATUM_DO v minulosti) se automaticky přesunou do sekce Archiv na stránce Zájezdy, seřazené podle roku. Jejich detail zůstává dostupný. Pro vyzkoušení k jinému datu: `ET_TODAY=2027-05-01 npm run build`.
 
 ## Vývoj
 

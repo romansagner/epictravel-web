@@ -1,27 +1,48 @@
 ---
 import Base from '../../layouts/Base.astro';
 import TripCard from '../../components/TripCard.astro';
-import { zajezdy, countries } from '../../lib/data';
+import { zajezdy, archiv, countries } from '../../lib/data';
+const all = [...zajezdy, ...archiv];
+const years = [...new Set(archiv.map((z) => z.od.slice(0, 4)))];
 ---
-<Base title="Golfové zájezdy" description={`Přehled ${zajezdy.length} golfových zájezdů: termíny, hotely, hřiště a ceny.`}>
+<Base title="Golfové zájezdy" description={`Přehled golfových zájezdů: ${zajezdy.length} v nabídce, ${archiv.length} v archivu. Termíny, hotely, hřiště a ceny.`}>
   <section class="section">
     <div class="wrap">
       <div class="eyebrow">Přehled</div>
       <h1>Golfové zájezdy</h1>
-      <p class="muted">Všechny ceny jsou za osobu ve dvoulůžkovém pokoji. Seřazeno podle termínu.</p>
+      <p class="muted">Ceny jsou za osobu ve dvoulůžkovém pokoji. {archiv.length > 0 && <a href="#archiv">Archiv proběhlých zájezdů ({archiv.length})</a>}</p>
       <div class="filters" role="group" aria-label="Filtr podle země">
-        <button class="chip" aria-pressed="true" data-filter="">Vše ({zajezdy.length})</button>
-        {countries.map((c) => <button class="chip" aria-pressed="false" data-filter={c.name}>{c.name} ({zajezdy.filter((z) => z.country === c.name).length})</button>)}
+        <button class="chip" aria-pressed="true" data-filter="">Vše</button>
+        {countries.map((c) => <button class="chip" aria-pressed="false" data-filter={c.name}>{c.name}</button>)}
       </div>
-      <div class="grid" id="trips">{zajezdy.map((z) => <TripCard z={z} />)}</div>
+
+      <h2>Nabídka <span class="muted" style="font-weight:600">({zajezdy.length})</span></h2>
+      {zajezdy.length
+        ? <div class="grid" data-trips>{zajezdy.map((z) => <TripCard z={z} />)}</div>
+        : <p class="muted">Nové termíny právě připravujeme. <a href="/kontakt/">Napište nám</a>.</p>}
+      <p class="muted empty-msg" hidden>V této zemi teď nemáme vypsaný termín.</p>
+
+      <h2 id="archiv" style="margin-top:64px;scroll-margin-top:96px">Archiv <span class="muted" style="font-weight:600">({archiv.length})</span></h2>
+      {archiv.length === 0 && <p class="muted">Zatím tu nejsou žádné proběhlé zájezdy.</p>}
+      {years.map((y) => <div data-year>
+        <h3 class="archive-year">{y}</h3>
+        <div class="grid" data-trips>{archiv.filter((z) => z.od.startsWith(y)).map((z) => <TripCard z={z} />)}</div>
+      </div>)}
     </div>
   </section>
   <script>
     const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-    const cards = document.querySelectorAll<HTMLElement>('#trips .card');
     function apply(country: string) {
-      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === country)));
-      cards.forEach((card) => { card.style.display = !country || card.dataset.country === country ? '' : 'none'; });
+      chips.forEach((c) => c.setAttribute('aria-pressed', String((c.dataset.filter || '') === country)));
+      document.querySelectorAll<HTMLElement>('[data-trips] .card').forEach((card) => {
+        card.style.display = !country || card.dataset.country === country ? '' : 'none';
+      });
+      document.querySelectorAll<HTMLElement>('[data-year]').forEach((y) => {
+        y.hidden = ![...y.querySelectorAll<HTMLElement>('.card')].some((c) => c.style.display !== 'none');
+      });
+      const first = document.querySelector('[data-trips]');
+      const msg = document.querySelector<HTMLElement>('.empty-msg');
+      if (first && msg) msg.hidden = [...first.querySelectorAll<HTMLElement>('.card')].some((c) => c.style.display !== 'none');
     }
     chips.forEach((c) => c.addEventListener('click', () => {
       apply(c.dataset.filter || '');

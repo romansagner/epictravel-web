@@ -4,7 +4,11 @@ export type Place = (typeof site.places)[number];
 export type Zajezd = (typeof site.zajezdy)[number];
 export type Photo = { src: string; thumb: string; w: number; h: number };
 
-export const zajezdy = site.zajezdy as Zajezd[];
+export const vsechnyZajezdy = site.zajezdy as Zajezd[];
+/** budoucí zájezdy, od nejbližšího */
+export const zajezdy = vsechnyZajezdy.filter((z) => !z.probehly);
+/** proběhlé zájezdy, od nejnovějšího */
+export const archiv = vsechnyZajezdy.filter((z) => z.probehly).reverse();
 export const places = site.places as Place[];
 export const hotely = places.filter((p) => p.type === 'hotel');
 export const hriste = places.filter((p) => p.type === 'golf');
@@ -29,8 +33,8 @@ export function photosOf(z: Zajezd): Photo[] {
 }
 export const coverOf = (z: Zajezd): Photo | undefined => photosOf(z)[0];
 
-export const tripsWithPlace = (p: Place) =>
-  zajezdy.filter((z) => (p.type === 'hotel' ? z.hotelSlug === p.slug : z.golfSlugs.includes(p.slug)));
+export const tripsWithPlace = (p: Place, list: Zajezd[] = zajezdy) =>
+  list.filter((z) => (p.type === 'hotel' ? z.hotelSlug === p.slug : z.golfSlugs.includes(p.slug)));
 
 export const czk = (n: number) =>
   new Intl.NumberFormat('cs-CZ', { style: 'currency', currency: 'CZK', maximumFractionDigits: 0 }).format(n);
@@ -60,6 +64,7 @@ export function kol(n: number) {
 export const titulZajezdu = (z: Zajezd) => `${z.destinace || z.country}${z.destinace ? ', ' + z.country : ''}`;
 
 export function stavZajezdu(z: Zajezd): { text: string; tone: 'ok' | 'warn' | 'off' } {
+  if (z.probehly) return { text: 'Proběhlo', tone: 'off' };
   if (z.stav) return { text: String(z.stav), tone: /obsazeno/i.test(String(z.stav)) ? 'off' : 'warn' };
   if (z.uzaverkaProsla) return { text: 'Na dotaz', tone: 'warn' };
   if (z.uzaverka) {

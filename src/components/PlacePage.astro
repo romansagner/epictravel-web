@@ -2,10 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Gallery from './Gallery.astro';
 import TripCard from './TripCard.astro';
-import { tripsWithPlace, type Place } from '../lib/data';
+import { tripsWithPlace, archiv, type Place } from '../lib/data';
 interface Props { p: Place }
 const { p } = Astro.props;
 const trips = tripsWithPlace(p);
+const past = tripsWithPlace(p, archiv);
 const isHotel = p.type === 'hotel';
 ---
 <Base title={p.name} description={`${isHotel ? 'Hotel' : 'Golfové hřiště'} ${p.name}, ${p.country}. Golfové zájezdy Epic Travel.`} image={p.photos[0]?.src}>
@@ -26,6 +27,10 @@ const isHotel = p.type === 'hotel';
       {trips.length > 0 && <>
         <h2 style="margin-top:40px">{isHotel ? 'Zájezdy s ubytováním v tomto hotelu' : 'Zájezdy, kde se tu hraje'}</h2>
         <div class="grid" style="margin-top:20px">{trips.map((z) => <TripCard z={z} />)}</div>
+      </>}
+      {past.length > 0 && <>
+        <h2 style="margin-top:40px">Proběhlé zájezdy</h2>
+        <div class="grid" style="margin-top:20px">{past.map((z) => <TripCard z={z} />)}</div>
       </>}
     </div>
   </div>
