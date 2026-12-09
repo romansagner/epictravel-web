@@ -251,6 +251,13 @@ for (const p of places) {
   byName.set(key, p);
 }
 await makeLogo();
+// fotka kontaktní osoby
+{
+  const src = path.join(FOTO_SRC, 'RSA_500X500.jpg');
+  const out = path.join(ROOT, 'public', 'foto', 'kontakt-osoba.webp');
+  if (fs.existsSync(src)) { fs.mkdirSync(path.dirname(out), { recursive: true }); await sharp(src).resize(400, 400, { fit: 'cover' }).webp({ quality: 82 }).toFile(out); }
+  else warn('Kontakt: chybí fotka kontaktní osoby _aaa/RSA_500X500.jpg.');
+}
 
 // ET_TODAY=2027-05-01 npm run build  -> umožní vyzkoušet archiv k jinému datu
 const today = process.env.ET_TODAY || new Date().toISOString().slice(0, 10);

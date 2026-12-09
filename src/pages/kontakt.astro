@@ -16,7 +16,14 @@ import { CONTACT } from '../lib/data';
           <div class="fact"><div class="k">Instagram</div><div class="v"><a href={CONTACT.instagram} target="_blank" rel="noopener">{CONTACT.instagramName}</a></div></div>
         </div>
         <h2 style="font-size:1.3rem">Kontaktní osoba</h2>
-        <p><strong>{CONTACT.osoba}</strong><br />{CONTACT.funkce}, {CONTACT.firma}</p>
+        <div class="person">
+          <img src="/foto/kontakt-osoba.webp" alt={CONTACT.osoba} width="120" height="120" />
+          <div>
+            <strong style="font-size:1.15rem">{CONTACT.osoba}</strong><br />
+            <span class="muted">{CONTACT.funkce}, {CONTACT.firma}</span><br />
+            <a href={CONTACT.telefonHref}>{CONTACT.telefon}</a> · <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+          </div>
+        </div>
         <h2 style="font-size:1.3rem">Firemní údaje</h2>
         <p>{CONTACT.firma}<br />{CONTACT.adresa}<br />IČO: {CONTACT.ico}<br />DIČ: {CONTACT.dic}</p>
       </div>

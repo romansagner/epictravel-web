@@ -156,3 +156,7 @@ dialog.lightbox button { position: fixed; top: 16px; right: 20px; background: no
 .card-past .card-media img { filter: grayscale(.55); }
 .card-past { opacity: .92; }
 .archive-year { margin: 32px 0 16px; font-size: 1.2rem; color: var(--ink-soft); }
+
+.person { display: flex; gap: 20px; align-items: center; margin-bottom: 28px; }
+.person img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; box-shadow: var(--shadow); flex: none; }
+.fact .v a { white-space: nowrap; }
