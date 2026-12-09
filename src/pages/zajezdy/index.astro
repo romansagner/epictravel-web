@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import TripCard from '../../components/TripCard.astro';
+import { zajezdy, countries } from '../../lib/data';
+---
+<Base title="Golfové zájezdy" description={`Přehled ${zajezdy.length} golfových zájezdů: termíny, hotely, hřiště a ceny.`}>
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">Přehled</div>
+      <h1>Golfové zájezdy</h1>
+      <p class="muted">Všechny ceny jsou za osobu ve dvoulůžkovém pokoji. Seřazeno podle termínu.</p>
+      <div class="filters" role="group" aria-label="Filtr podle země">
+        <button class="chip" aria-pressed="true" data-filter="">Vše ({zajezdy.length})</button>
+        {countries.map((c) => <button class="chip" aria-pressed="false" data-filter={c.name}>{c.name} ({zajezdy.filter((z) => z.country === c.name).length})</button>)}
+      </div>
+      <div class="grid" id="trips">{zajezdy.map((z) => <TripCard z={z} />)}</div>
+    </div>
+  </section>
+  <script>
+    const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const cards = document.querySelectorAll<HTMLElement>('#trips .card');
+    function apply(country: string) {
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === country)));
+      cards.forEach((card) => { card.style.display = !country || card.dataset.country === country ? '' : 'none'; });
+    }
+    chips.forEach((c) => c.addEventListener('click', () => {
+      apply(c.dataset.filter || '');
+      const u = new URL(location.href);
+      c.dataset.filter ? u.searchParams.set('zeme', c.dataset.filter) : u.searchParams.delete('zeme');
+      history.replaceState(null, '', u);
+    }));
+    const initial = new URL(location.href).searchParams.get('zeme');
+    if (initial) apply(initial);
+  </script>
+</Base>

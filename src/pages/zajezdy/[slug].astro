@@ -1,0 +1,105 @@
+---
+import Base from '../../layouts/Base.astro';
+import Inquiry from '../../components/Inquiry.astro';
+import Gallery from '../../components/Gallery.astro';
+import { zajezdy, photosOf, hotelOf, golfsOf, czk, termin, noci, kol, datum, titulZajezdu, stavZajezdu, type Zajezd } from '../../lib/data';
+
+export function getStaticPaths() {
+  return zajezdy.map((z) => ({ params: { slug: z.slug }, props: { z } }));
+}
+const { z } = Astro.props as { z: Zajezd };
+const photos = photosOf(z);
+const hotel = hotelOf(z);
+const golfs = golfsOf(z);
+const stav = stavZajezdu(z);
+const c = z.ceny;
+const nazev = titulZajezdu(z);
+const priceRows: [string, number, boolean?][] = [
+  ['Pobyt a golf, dvoulůžkový pokoj', c.double],
+  ['Letenka', c.letenka],
+  ['Celkem za osobu, dvoulůžkový pokoj', c.totDouble, true],
+  ['Příplatek za jednolůžkový pokoj', c.singleUpg],
+  ['Celkem za osobu, jednolůžkový pokoj', c.totSingle !== c.totDouble ? c.totSingle : 0, true],
+  ['Negolfista (doprovod)', c.negolfista],
+];
+const visibleRows = priceRows.filter(([, v]) => v > 0);
+const zajezdLabel = `${nazev}, ${termin(z)}`;
+---
+<Base title={`${nazev} ${termin(z)}`} description={`Golfový zájezd ${nazev}: ${noci(z.noci)}, ${kol(z.golfPocet)}, hotel ${z.hotel}. Cena od ${czk(c.totDouble || c.double)} za osobu.`} image={photos[0]?.src}>
+  <div class="wrap">
+    <div class="detail-head">
+      <p><a href="/zajezdy/">← Všechny zájezdy</a></p>
+      <div class="eyebrow">{z.country}{z.turnaj.length > 0 && ' · zájezd s turnajem'}</div>
+      <h1>{nazev}</h1>
+      <div class="meta">
+        <span>📅 {termin(z)}</span><span>🌙 {noci(z.noci)}</span><span>⛳ {kol(z.golfPocet)}</span>
+        <span class={`badge badge-${stav.tone}`}>{stav.text}</span>
+      </div>
+    </div>
+    <Gallery photos={photos} alt={nazev} fallback={z.country} />
+
+    <div class="layout">
+      <div>
+        <div class="facts">
+          <div class="fact"><div class="k">Hotel</div><div class="v">{z.hotel} {z.hotelStars && <span class="stars">{'★'.repeat(z.hotelStars)}</span>}</div></div>
+          {z.strava && <div class="fact"><div class="k">Strava</div><div class="v">{z.strava}</div></div>}
+          {z.doprava && <div class="fact"><div class="k">Doprava</div><div class="v">{z.doprava}</div></div>}
+          <div class="fact"><div class="k">Golf</div><div class="v">{kol(z.golfPocet)}</div></div>
+          {z.minUcastniku && <div class="fact"><div class="k">Minimum účastníků</div><div class="v">{z.minUcastniku}</div></div>}
+          {z.uzaverka && <div class="fact"><div class="k">Uzávěrka přihlášek</div><div class="v">{z.uzaverkaProsla ? 'na dotaz' : datum(z.uzaverka)}</div></div>}
+        </div>
+
+        <section class="block">
+          <h2>Golf</h2>
+          {golfs.length > 0 && <div class="place-list" style="margin-bottom:20px">
+            {golfs.map((g) => <a class="place-item" href={`/hriste/${g.slug}/`}>
+              {g.photos[0] ? <img src={g.photos[0].thumb} alt="" loading="lazy" /> : <span class="ph"></span>}
+              <span><strong>{g.name}</strong><br /><small class="muted">{g.country}</small></span>
+            </a>)}
+          </div>}
+          {z.golfProgram.length > 0 && <><h3>Program golfu</h3><ol class="program">{z.golfProgram.map((l) => <li>{l}</li>)}</ol></>}
+        </section>
+
+        {z.turnaj.length > 0 && <section class="block">
+          <h2>Turnaj</h2>
+          <ul class="ticks clean">{z.turnaj.map((l) => <li>{l}</li>)}</ul>
+        </section>}
+
+        {hotel && <section class="block">
+          <h2>Ubytování</h2>
+          <p><strong>{hotel.name}</strong> {hotel.stars && <span class="stars">{'★'.repeat(hotel.stars)}</span>}{z.strava && <>, {z.strava}</>}</p>
+          {hotel.popis && <p>{hotel.popis}</p>}
+          <p><a href={`/hotely/${hotel.slug}/`}>Více o hotelu</a>{hotel.map && <> · <a href={hotel.map} target="_blank" rel="noopener">Mapa</a></>}</p>
+        </section>}
+
+        {z.lety.length > 0 && <section class="block">
+          <h2>Doprava</h2>
+          <ul class="clean">{z.lety.map((l) => <li style="padding:4px 0">{l}</li>)}</ul>
+        </section>}
+
+        <section class="block" id="cena">
+          <h2>Cena</h2>
+          <table class="pricetable">
+            {visibleRows.map(([label, v, total]) => <tr class={total ? 'total' : ''}><td>{label}</td><td>{czk(v)}</td></tr>)}
+          </table>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:24px">
+            {z.obsahuje.length > 0 && <div><h3>Cena obsahuje</h3><ul class="ticks clean">{z.obsahuje.map((l) => <li>{l}</li>)}</ul></div>}
+            {z.neobsahuje.length > 0 && <div><h3>Cena neobsahuje</h3><ul class="crosses clean">{z.neobsahuje.map((l) => <li>{l}</li>)}</ul></div>}
+          </div>
+        </section>
+
+        {z.program.length > 0 && <section class="block">
+          <h2>Program pobytu</h2>
+          {z.program.map((l) => <p>{l}</p>)}
+        </section>}
+      </div>
+
+      <aside class="aside" id="poptavka">
+        <div class="price" style="font-size:1.8rem">{czk(c.totDouble || c.double)}</div>
+        <p class="muted" style="margin:0 0 16px">za osobu ve dvoulůžkovém pokoji{c.letenka ? ', vč. letenky' : ''}</p>
+        {z.uzaverkaProsla && <p class="note">Uzávěrka přihlášek proběhla. Napište nám, zda je ještě volné místo.</p>}
+        <Inquiry zajezd={zajezdLabel} compact />
+      </aside>
+    </div>
+  </div>
+</Base>

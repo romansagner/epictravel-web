@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { hriste, countries, tripsWithPlace } from '../../lib/data';
+const byCountry = [...new Set(hriste.map((h) => h.country))].map((c) => ({ c, list: hriste.filter((h) => h.country === c) }));
+---
+<Base title="Golfová hřiště" description="Golfová hřiště, na kterých hrajeme na zájezdech Epic Travel.">
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">Kde hrajeme</div>
+      <h1>Golfová hřiště</h1>
+      {byCountry.map(({ c, list }) => <>
+        <h2 style="margin-top:36px">{c}</h2>
+        <div class="place-list">
+          {list.map((g) => <a class="place-item" href={`/hriste/${g.slug}/`}>
+            {g.photos[0] ? <img src={g.photos[0].thumb} alt="" loading="lazy" /> : <span class="ph"></span>}
+            <span><strong>{g.name}</strong><br /><small class="muted">{tripsWithPlace(g).length ? `${tripsWithPlace(g).length}× v nabídce` : 'mimo aktuální nabídku'}</small></span>
+          </a>)}
+        </div>
+      </>)}
+    </div>
+  </section>
+</Base>

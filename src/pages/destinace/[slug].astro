@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import TripCard from '../../components/TripCard.astro';
+import { countries, zajezdy, hriste, hotely } from '../../lib/data';
+export function getStaticPaths() {
+  return countries.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+const { c } = Astro.props as { c: { name: string; slug: string } };
+const trips = zajezdy.filter((z) => z.country === c.name);
+const golfs = hriste.filter((h) => h.country === c.name);
+const hotels = hotely.filter((h) => h.country === c.name);
+---
+<Base title={`Golf ${c.name}`} description={`Golfové zájezdy ${c.name}: termíny, hřiště a hotely.`}>
+  <section class="section">
+    <div class="wrap">
+      <p><a href="/destinace/">← Destinace</a></p>
+      <div class="eyebrow">Destinace</div>
+      <h1>Golf {c.name}</h1>
+      <h2 style="margin-top:32px">Zájezdy</h2>
+      <div class="grid">{trips.map((z) => <TripCard z={z} />)}</div>
+      {golfs.length > 0 && <><h2 style="margin-top:48px">Hřiště</h2>
+      <div class="place-list">{golfs.map((g) => <a class="place-item" href={`/hriste/${g.slug}/`}>{g.photos[0] ? <img src={g.photos[0].thumb} alt="" loading="lazy" /> : <span class="ph"></span>}<strong>{g.name}</strong></a>)}</div></>}
+      {hotels.length > 0 && <><h2 style="margin-top:48px">Hotely</h2>
+      <div class="place-list">{hotels.map((g) => <a class="place-item" href={`/hotely/${g.slug}/`}>{g.photos[0] ? <img src={g.photos[0].thumb} alt="" loading="lazy" /> : <span class="ph"></span>}<span><strong>{g.name}</strong><br /><span class="stars">{'★'.repeat(g.stars || 0)}</span></span></a>)}</div></>}
+    </div>
+  </section>
+</Base>

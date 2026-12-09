@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import TripCard from '../components/TripCard.astro';
+import { zajezdy, countries, hriste, coverOf, CONTACT } from '../lib/data';
+const next = zajezdy.slice(0, 3);
+const heroPhoto = zajezdy.map(coverOf).find(Boolean) || hriste.find((h) => h.photos.length)?.photos[0];
+---
+<Base title="Epic Travel">
+  <section class="hero">
+    {heroPhoto && <img class="bg" src={heroPhoto.src} alt="" fetchpriority="high" />}
+    <div class="wrap">
+      <div class="eyebrow" style="color:var(--lime)">Golfové zájezdy · {countries.map((c) => c.name).join(' · ')}</div>
+      <h1>Golf v nejlepších resortech, turnaj a skvělá parta</h1>
+      <p class="lead">Připravíme vám celý golfový týden: hotel, tee times na top hřištích, transfery i turnaj o ceny. Vy jen přijedete a hrajete.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/zajezdy/">Vybrat zájezd</a>
+        <a class="btn btn-ghost" href="/kontakt/">Zeptat se</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">Nejbližší termíny</div>
+      <h2>Kam vyrazíme</h2>
+      <div class="grid" style="margin-top:24px">{next.map((z) => <TripCard z={z} />)}</div>
+      {zajezdy.length > 3 && <p style="margin-top:28px"><a class="btn btn-ghost" href="/zajezdy/">Všech {zajezdy.length} zájezdů</a></p>}
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap">
+      <div class="eyebrow">Proč s Epic Travel</div>
+      <h2>Postaráme se o všechno kromě vašeho swingu</h2>
+      <div class="features" style="margin-top:24px">
+        <div class="feature"><div class="ico">⛳</div><h3>Vybraná hřiště</h3><p class="muted">Hrajeme na prověřených hřištích s rezervovanými tee times. Žádné čekání na startu.</p></div>
+        <div class="feature"><div class="ico">🏆</div><h3>Turnaj o ceny</h3><p class="muted">Na většině zájezdů hrajeme turnaj na několik kol a vítěz jede na Turnaj vítězů turnajů.</p></div>
+        <div class="feature"><div class="ico">🚐</div><h3>Vše zařízeno</h3><p class="muted">Lety, transfery z letiště i na hřiště, buggy. Program na volné dny podle chuti.</p></div>
+        <div class="feature"><div class="ico">👥</div><h3>Malé skupiny</h3><p class="muted">Jezdíme v partách od 4 do 12 lidí. Přidat se mohou i negolfisté.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap" style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between">
+      <div>
+        <h2 style="margin:0">Nenašli jste svůj termín?</h2>
+        <p class="muted" style="margin:.4em 0 0">Připravíme zájezd na míru pro vaši partu nebo firmu.</p>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn btn-primary" href="/kontakt/">Poslat poptávku</a>
+        <a class="btn btn-ghost" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,38 @@
+---
+import { CONTACT } from '../lib/data';
+interface Props { zajezd?: string; compact?: boolean }
+const { zajezd, compact = false } = Astro.props;
+---
+<form class="inquiry" data-inquiry data-to={CONTACT.email}>
+  {zajezd && <input type="hidden" name="zajezd" value={zajezd} />}
+  <label>Jméno a příjmení<input name="jmeno" required autocomplete="name" /></label>
+  <div class="row">
+    <label>E-mail<input name="email" type="email" required autocomplete="email" /></label>
+    <label>Telefon<input name="telefon" type="tel" autocomplete="tel" /></label>
+  </div>
+  <div class="row">
+    <label>Golfistů<input name="golfiste" type="number" min="0" value="1" /></label>
+    <label>Negolfistů<input name="negolfiste" type="number" min="0" value="0" /></label>
+  </div>
+  <label>Pokoj
+    <select name="pokoj"><option>Dvoulůžkový (double)</option><option>Jednolůžkový (single)</option></select>
+  </label>
+  {!compact && <label>HCP (nepovinné)<input name="hcp" /></label>}
+  <label>Poznámka<textarea name="poznamka" rows={compact ? 3 : 5}></textarea></label>
+  <label class="hp" aria-hidden="true">Nevyplňovat<input name="web" tabindex="-1" autocomplete="off" /></label>
+  <button class="btn btn-primary" type="submit">Odeslat nezávaznou poptávku</button>
+  <small class="muted">Otevře se váš e-mail s předvyplněnou zprávou na {CONTACT.email}.</small>
+</form>
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-inquiry]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      if (f.get('web')) return;
+      const labels: Record<string, string> = { zajezd: 'Zájezd', jmeno: 'Jméno', email: 'E-mail', telefon: 'Telefon', golfiste: 'Golfistů', negolfiste: 'Negolfistů', pokoj: 'Pokoj', hcp: 'HCP', poznamka: 'Poznámka' };
+      const body = Object.entries(labels).filter(([k]) => f.get(k)).map(([k, l]) => `${l}: ${f.get(k)}`).join('\n');
+      const subject = 'Poptávka z webu' + (f.get('zajezd') ? ' – ' + f.get('zajezd') : '');
+      window.location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  });
+</script>

@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Inquiry from '../components/Inquiry.astro';
+import { CONTACT } from '../lib/data';
+---
+<Base title="Kontakt a poptávka" description="Pošlete nám nezávaznou poptávku golfového zájezdu.">
+  <section class="section">
+    <div class="wrap layout" style="padding-top:0">
+      <div>
+        <div class="eyebrow">Kontakt</div>
+        <h1>Napište nám</h1>
+        <p>Máte zájem o některý zájezd, nebo chcete golfový výlet na míru pro partu či firmu? Ozvěte se, odpovíme obvykle do druhého dne.</p>
+        <p><strong>E-mail:</strong> <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>
+      </div>
+      <div class="aside" style="position:static"><Inquiry /></div>
+    </div>
+  </section>
+</Base>

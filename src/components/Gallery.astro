@@ -1,0 +1,22 @@
+---
+import type { Photo } from '../lib/data';
+interface Props { photos: Photo[]; alt: string; fallback: string }
+const { photos, alt, fallback } = Astro.props;
+const shown = photos.slice(0, 5);
+---
+{shown.length === 0 ? <div class="gallery-empty">{fallback}</div> : (
+  <div class={`gallery n${shown.length}`} data-gallery>
+    {shown.map((p, i) => <a href={p.src} data-full={p.src}><img src={i === 0 ? p.src : p.thumb} alt={`${alt} – foto ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} /></a>)}
+  </div>
+)}
+<dialog class="lightbox" id="lightbox"><button aria-label="Zavřít">×</button><img alt="" /></dialog>
+<script>
+  const dlg = document.getElementById('lightbox') as HTMLDialogElement | null;
+  document.querySelectorAll<HTMLAnchorElement>('[data-gallery] a').forEach((a) => a.addEventListener('click', (e) => {
+    if (!dlg) return;
+    e.preventDefault();
+    dlg.querySelector('img')!.src = a.dataset.full!;
+    dlg.showModal();
+  }));
+  dlg?.addEventListener('click', () => dlg.close());
+</script>

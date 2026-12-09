@@ -1,0 +1,251 @@
+// Načte data/ET_manager.xlsx a fotky z data/_aaa, vytvoří src/data/site.json
+// a zmenšené fotky v public/foto. Spouští se automaticky před každým buildem.
+import ExcelJS from 'exceljs';
+import sharp from 'sharp';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const DATA = path.join(ROOT, 'data');
+const XLSX = path.join(DATA, 'ET_manager.xlsx');
+const FOTO_SRC = path.join(DATA, '_aaa');
+const FOTO_OUT = path.join(ROOT, 'public', 'foto');
+const OUT_JSON = path.join(ROOT, 'src', 'data', 'site.json');
+
+const warnings = [];
+const warn = (msg) => warnings.push(msg);
+
+export function slugify(s) {
+  return String(s)
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/&/g, ' a ')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function cellValue(v) {
+  if (v === null || v === undefined) return null;
+  if (v instanceof Date) return v;
+  if (typeof v === 'object') {
+    if ('result' in v) return cellValue(v.result);
+    if ('richText' in v) return v.richText.map((t) => t.text).join('');
+    if ('text' in v) return v.text;
+    if ('hyperlink' in v) return v.hyperlink;
+  }
+  if (typeof v === 'string') {
+    const t = v.replace(/\r\n/g, '\n').trim();
+    return t === '' ? null : t;
+  }
+  return v;
+}
+
+const isPlaceholder = (v) => v === null || v === 'xxx';
+const toNum = (v) => (typeof v === 'number' ? v : v ? Number(String(v).replace(/\s/g, '').replace(',', '.')) || 0 : 0);
+const toISO = (d) => (d instanceof Date ? d.toISOString().slice(0, 10) : null);
+const lines = (v) => (v ? String(v).split('\n').map((s) => s.trim()).filter(Boolean) : []);
+
+function sheetRows(ws) {
+  const rows = [];
+  ws.eachRow({ includeEmpty: true }, (row, n) => {
+    const vals = [];
+    for (let c = 1; c <= ws.columnCount; c++) vals.push(cellValue(row.getCell(c).value));
+    rows[n - 1] = vals;
+  });
+  return rows.map((r) => r || []);
+}
+
+// ---------- ČÍSELNÍK ----------
+function readCiselnik(ws) {
+  const rows = sheetRows(ws);
+  const head = rows[0].map((h) => (h ? String(h).trim().toUpperCase() : null));
+  const iTyp = head.indexOf('TYP');
+  const iDest = head.indexOf('DESTINACE');
+  if (iTyp < 0) throw new Error('V listu CISELNIK chybí sloupec TYP');
+  // sloupce tabulky míst = od TYP doprava
+  const placeCols = {};
+  for (let c = iTyp; c < head.length; c++) if (head[c] && !(head[c] in placeCols)) placeCols[head[c]] = c;
+
+  const places = [];
+  const destinace = [];
+  for (const r of rows.slice(1)) {
+    if (iDest >= 0 && !isPlaceholder(r[iDest]) && !isPlaceholder(r[iDest + 1])) {
+      destinace.push({ name: String(r[iDest]), country: String(r[iDest + 1]) });
+    }
+    const typ = r[placeCols.TYP];
+    const name = r[placeCols.PLACE];
+    if (isPlaceholder(typ) || isPlaceholder(name)) continue;
+    const get = (k) => (k in placeCols ? r[placeCols[k]] : null);
+    places.push({
+      type: String(typ).toLowerCase() === 'hotel' ? 'hotel' : 'golf',
+      name: String(name).trim(),
+      country: get('COUNTRY') ? String(get('COUNTRY')) : null,
+      map: get('H_GMAP') || null,
+      stars: toNum(get('H_STAR')) || null,
+      folder: get('FOTO_FOLDER') ? String(get('FOTO_FOLDER')) : null,
+      popis: get('POPIS') || null,
+      jamky: get('JAMKY') || null,
+      par: get('PAR') || null,
+    });
+  }
+  return { places, destinace };
+}
+
+// ---------- ZÁJEZDY ----------
+function readZajezdy(ws) {
+  const rows = sheetRows(ws);
+  const head = rows[0].map((h) => (h ? String(h).trim().toUpperCase().replace(/\s+/g, '_') : null));
+  const col = (row, key) => {
+    const i = head.indexOf(key);
+    return i < 0 ? null : row[i];
+  };
+  const out = [];
+  for (const r of rows.slice(1)) {
+    const country = col(r, 'COUNTRY');
+    const od = col(r, 'DATUM_OD');
+    if (isPlaceholder(country) || !(od instanceof Date)) continue;
+    const zobrazit = col(r, 'ZOBRAZIT');
+    if (zobrazit && /^(ne|n|no|0)$/i.test(String(zobrazit))) continue;
+    const golfy = ['G_RES_1', 'G_RES_2', 'G_RES_3', 'G_RES_4', 'G_RES_5']
+      .map((k) => col(r, k)).filter((v) => !isPlaceholder(v)).map((v) => String(v).trim());
+    out.push({
+      id: col(r, 'ZID'),
+      country: String(country),
+      destinace: col(r, 'DESTINACE') ? String(col(r, 'DESTINACE')) : null,
+      od: toISO(od),
+      do: toISO(col(r, 'DATUM_DO')),
+      noci: toNum(col(r, 'POČET_NOCÍ')) || null,
+      hotel: col(r, 'HOTEL') ? String(col(r, 'HOTEL')).trim() : null,
+      hotelStars: toNum(col(r, 'H_STAR')) || null,
+      strava: col(r, 'H_CATERING'),
+      doprava: col(r, 'DOPRAVA'),
+      lety: lines(col(r, 'D_LET_SPOJ')),
+      golfPocet: toNum(col(r, 'GOLF_POCET')) || golfy.length,
+      golfy,
+      golfProgram: lines(col(r, 'G_PROGRAM')),
+      minUcastniku: toNum(col(r, 'MIN_UCASTNIKU')) || null,
+      uzaverka: toISO(col(r, 'DUE_DATE_REGISTR')),
+      turnaj: col(r, 'TURNAJ_DESC') && !/^bez turnaje$/i.test(col(r, 'TURNAJ_DESC')) ? lines(col(r, 'TURNAJ_DESC')) : [],
+      ceny: {
+        double: toNum(col(r, 'CENA_DOUBLE')),
+        singleUpg: toNum(col(r, 'CENA_SINGL_UPG')),
+        letenka: toNum(col(r, 'CENA_LETENKA')),
+        totDouble: toNum(col(r, 'CENA_TOT_DOUBLE')),
+        totSingle: toNum(col(r, 'CENA_TOT_SINGL')),
+        negolfista: toNum(col(r, 'CENA_NEGOLFISTA')),
+      },
+      obsahuje: lines(col(r, 'CENA_OBSAHUJE')),
+      neobsahuje: lines(col(r, 'CENA_NEOBSAHUJE')),
+      program: lines(col(r, 'PROGRAM_POBYTU')),
+      stav: col(r, 'STAV') || null,
+    });
+  }
+  return out;
+}
+
+// ---------- FOTKY ----------
+const IMG_RE = /\.(jpe?g|png|webp)$/i;
+async function processPhotos(place) {
+  if (!place.folder) return [];
+  const sub = place.type === 'hotel' ? 'hotel' : 'golf';
+  const raw = place.folder;
+  const folder = raw.trim();
+  if (raw !== folder) warn(`Číselník: složka „${raw}“ (${place.name}) má mezeru na začátku nebo konci.`);
+  const dir = path.join(FOTO_SRC, sub, folder);
+  if (!fs.existsSync(dir)) { warn(`Fotky: chybí fotky pro ${place.name} (složka _aaa/${sub}/${folder} je prázdná nebo neexistuje).`); return []; }
+  const files = fs.readdirSync(dir).filter((f) => IMG_RE.test(f)).sort((a, b) => a.localeCompare(b, 'cs', { numeric: true }));
+  if (!files.length) { warn(`Fotky: chybí fotky pro ${place.name} (složka _aaa/${sub}/${folder} je prázdná nebo neexistuje).`); return []; }
+  const outDir = path.join(FOTO_OUT, sub, slugify(folder));
+  fs.mkdirSync(outDir, { recursive: true });
+  const result = [];
+  for (const [i, f] of files.entries()) {
+    const src = path.join(dir, f);
+    const base = `${String(i + 1).padStart(2, '0')}`;
+    const big = path.join(outDir, `${base}.webp`);
+    const small = path.join(outDir, `${base}-s.webp`);
+    const srcTime = fs.statSync(src).mtimeMs;
+    if (!fs.existsSync(big) || fs.statSync(big).mtimeMs < srcTime) {
+      const img = sharp(src).rotate();
+      await img.clone().resize({ width: 1800, withoutEnlargement: true }).webp({ quality: 78 }).toFile(big);
+      await img.clone().resize({ width: 720, withoutEnlargement: true }).webp({ quality: 72 }).toFile(small);
+    }
+    const meta = await sharp(big).metadata();
+    result.push({
+      src: `/foto/${sub}/${slugify(folder)}/${base}.webp`,
+      thumb: `/foto/${sub}/${slugify(folder)}/${base}-s.webp`,
+      w: meta.width, h: meta.height,
+    });
+  }
+  return result;
+}
+
+async function makeLogo() {
+  const src = path.join(FOTO_SRC, 'ET_logo_color.jpg');
+  if (!fs.existsSync(src)) return;
+  const out = path.join(ROOT, 'public', 'logo.png');
+  const meta = await sharp(src).metadata();
+  const size = Math.min(meta.width, meta.height);
+  // logo je kruh na bílém pozadí: ořízneme kruhovou maskou
+  const r = Math.round(size * 0.395);
+  const cx = Math.round(meta.width / 2), cy = Math.round(meta.height * 0.5);
+  const mask = Buffer.from(`<svg width="${meta.width}" height="${meta.height}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff"/></svg>`);
+  const maskPng = await sharp(mask).resize(meta.width, meta.height).png().toBuffer();
+  const masked = await sharp(src).ensureAlpha().composite([{ input: maskPng, blend: 'dest-in' }]).png().toBuffer();
+  await sharp(masked).extract({ left: cx - r, top: cy - r, width: 2 * r, height: 2 * r })
+    .resize(320).png().toFile(out);
+  await sharp(out).resize(64).png().toFile(path.join(ROOT, 'public', 'favicon.png'));
+}
+
+// ---------- MAIN ----------
+const wb = new ExcelJS.Workbook();
+await wb.xlsx.readFile(XLSX);
+const { places, destinace } = readCiselnik(wb.getWorksheet('CISELNIK'));
+const zajezdyAll = readZajezdy(wb.getWorksheet('ZAJEZD'));
+
+const byName = new Map();
+for (const p of places) {
+  const key = `${p.type}:${p.name.toLowerCase()}`;
+  p.slug = slugify(p.name);
+  p.photos = await processPhotos(p);
+  byName.set(key, p);
+}
+await makeLogo();
+
+const today = new Date().toISOString().slice(0, 10);
+const zajezdy = [];
+for (const z of zajezdyAll) {
+  const label = `Zájezd ${z.id} (${z.country}, ${z.od})`;
+  if (z.do && z.do < today) continue; // proběhlé zájezdy se nezobrazují
+  z.slug = `${slugify(z.country)}-${slugify(z.destinace || '')}-${z.od.slice(0, 7)}`;
+  const hotel = z.hotel ? byName.get(`hotel:${z.hotel.toLowerCase()}`) : null;
+  if (z.hotel && !hotel) warn(`${label}: hotel „${z.hotel}“ není v číselníku.`);
+  z.hotelSlug = hotel?.slug || null;
+  if (!z.hotelStars && hotel?.stars) z.hotelStars = hotel.stars;
+  z.golfSlugs = [];
+  for (const g of z.golfy) {
+    const gp = byName.get(`golf:${g.toLowerCase()}`);
+    if (!gp) warn(`${label}: hřiště „${g}“ není v číselníku.`);
+    else if (!z.golfSlugs.includes(gp.slug)) z.golfSlugs.push(gp.slug);
+  }
+  if (z.od && z.do && z.noci) {
+    const n = Math.round((new Date(z.do) - new Date(z.od)) / 864e5);
+    if (n !== z.noci) warn(`${label}: počet nocí ${z.noci} nesedí s termínem (${n}).`);
+  }
+  z.uzaverkaProsla = !!(z.uzaverka && z.uzaverka < today);
+  if (z.uzaverkaProsla) warn(`${label}: uzávěrka přihlášek ${z.uzaverka} už proběhla.`);
+  const c = z.ceny;
+  if (c.double && c.letenka && c.totDouble && c.double + c.letenka !== c.totDouble) warn(`${label}: CENA_TOT_DOUBLE nesedí se součtem.`);
+  zajezdy.push(z);
+}
+zajezdy.sort((a, b) => a.od.localeCompare(b.od));
+
+// země
+const countries = [...new Set(zajezdy.map((z) => z.country))].map((name) => ({ name, slug: slugify(name) }));
+
+const site = { generated: new Date().toISOString(), zajezdy, places, destinace, countries, warnings };
+fs.mkdirSync(path.dirname(OUT_JSON), { recursive: true });
+fs.writeFileSync(OUT_JSON, JSON.stringify(site, null, 2));
+
+console.log(`Excel načten: ${zajezdy.length} zájezdů, ${places.filter((p) => p.type === 'hotel').length} hotelů, ${places.filter((p) => p.type === 'golf').length} hřišť.`);
+if (warnings.length) {
+  console.log(`\nUpozornění (${warnings.length}):`);
+  for (const w of warnings) console.log('  - ' + w);
+}

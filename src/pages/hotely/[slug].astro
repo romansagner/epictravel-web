@@ -1,0 +1,9 @@
+---
+import PlacePage from '../../components/PlacePage.astro';
+import { hotely, type Place } from '../../lib/data';
+export function getStaticPaths() {
+  return hotely.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Place };
+---
+<PlacePage p={p} />

@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Gallery from './Gallery.astro';
+import TripCard from './TripCard.astro';
+import { tripsWithPlace, type Place } from '../lib/data';
+interface Props { p: Place }
+const { p } = Astro.props;
+const trips = tripsWithPlace(p);
+const isHotel = p.type === 'hotel';
+---
+<Base title={p.name} description={`${isHotel ? 'Hotel' : 'Golfové hřiště'} ${p.name}, ${p.country}. Golfové zájezdy Epic Travel.`} image={p.photos[0]?.src}>
+  <div class="wrap">
+    <div class="detail-head">
+      <p><a href={isHotel ? '/zajezdy/' : '/hriste/'}>← {isHotel ? 'Zájezdy' : 'Všechna hřiště'}</a></p>
+      <div class="eyebrow">{isHotel ? 'Hotel' : 'Golfové hřiště'} · {p.country}</div>
+      <h1>{p.name} {p.stars && <span class="stars" style="font-size:.6em;vertical-align:middle">{'★'.repeat(p.stars)}</span>}</h1>
+      <div class="meta">
+        {p.jamky && <span>{p.jamky} jamek</span>}
+        {p.par && <span>par {p.par}</span>}
+        {p.map && <a href={p.map} target="_blank" rel="noopener">📍 Ukázat na mapě</a>}
+      </div>
+    </div>
+    <Gallery photos={p.photos} alt={p.name} fallback={p.name} />
+    <div style="padding:40px 0 72px">
+      {p.popis ? <p style="max-width:760px;font-size:1.1rem">{p.popis}</p> : <p class="muted">Popis připravujeme.</p>}
+      {trips.length > 0 && <>
+        <h2 style="margin-top:40px">{isHotel ? 'Zájezdy s ubytováním v tomto hotelu' : 'Zájezdy, kde se tu hraje'}</h2>
+        <div class="grid" style="margin-top:20px">{trips.map((z) => <TripCard z={z} />)}</div>
+      </>}
+    </div>
+  </div>
+</Base>

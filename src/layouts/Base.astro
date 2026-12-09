@@ -1,0 +1,80 @@
+---
+import '../styles/global.css';
+import { CONTACT } from '../lib/data';
+interface Props { title: string; description?: string; image?: string; }
+const { title, description = 'Golfové zájezdy s turnaji: Turecko, Itálie, Thajsko a další. Hotel, hřiště, transfery a program na míru.', image } = Astro.props;
+const fullTitle = title === 'Epic Travel' ? 'Epic Travel – golfové zájezdy' : `${title} | Epic Travel`;
+const path = Astro.url.pathname;
+const nav = [
+  ['/zajezdy/', 'Zájezdy'],
+  ['/destinace/', 'Destinace'],
+  ['/hriste/', 'Hřiště'],
+  ['/o-nas/', 'O nás'],
+  ['/kontakt/', 'Kontakt'],
+];
+const ogImage = new URL(image || '/logo.png', Astro.site).href;
+---
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="canonical" href={new URL(path, Astro.site).href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="cs_CZ" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/"><img src="/logo.png" alt="Epic Travel" width="52" height="52" />Epic Travel</a>
+        <button class="menu-toggle" aria-label="Menu" aria-expanded="false" id="menuBtn">☰</button>
+        <nav class="nav" id="nav">
+          {nav.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+        </nav>
+        <a class="btn btn-primary header-cta" href="/kontakt/">Nezávazná poptávka</a>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="cols">
+          <div>
+            <a class="brand" href="/" style="color:#fff"><img src="/logo.png" alt="" width="52" height="52" />Epic Travel</a>
+            <p style="margin-top:12px">Golfové zájezdy s turnajem, skvělou partou a vším zařízeným. Vy jen hrajete.</p>
+          </div>
+          <div>
+            <strong>Zájezdy</strong>
+            <ul class="clean" style="margin-top:8px">
+              <li><a href="/zajezdy/">Všechny zájezdy</a></li>
+              <li><a href="/destinace/">Destinace</a></li>
+              <li><a href="/hriste/">Golfová hřiště</a></li>
+            </ul>
+          </div>
+          <div>
+            <strong>Kontakt</strong>
+            <ul class="clean" style="margin-top:8px">
+              <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
+              <li><a href="/kontakt/">Poptávkový formulář</a></li>
+              <li><a href="/o-nas/">O nás</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="small">© {new Date().getFullYear()} Epic Travel · {CONTACT.web}</p>
+      </div>
+    </footer>
+    <script>
+      const btn = document.getElementById('menuBtn');
+      const nav = document.getElementById('nav');
+      btn?.addEventListener('click', () => {
+        const open = nav!.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(open));
+      });
+    </script>
+  </body>
+</html>

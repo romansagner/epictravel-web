@@ -1,0 +1,35 @@
+---
+import { coverOf, czk, termin, noci, kol, titulZajezdu, stavZajezdu, hotelOf, type Zajezd } from '../lib/data';
+interface Props { z: Zajezd }
+const { z } = Astro.props;
+const cover = coverOf(z);
+const stav = stavZajezdu(z);
+const hotel = hotelOf(z);
+const cena = z.ceny.totDouble || z.ceny.double;
+---
+<a class="card" href={`/zajezdy/${z.slug}/`} data-country={z.country} data-month={z.od.slice(0, 7)}>
+  <div class="card-media">
+    {cover ? <img src={cover.thumb} alt={titulZajezdu(z)} loading="lazy" width="720" height="450" /> : <div class="ph">{z.country}</div>}
+    <div class="card-badges">
+      <span class={`badge badge-${stav.tone}`}>{stav.text}</span>
+      {z.turnaj.length > 0 && <span class="badge badge-turnaj">Turnaj</span>}
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="eyebrow" style="margin:0">{z.country}</div>
+    <h3>{z.destinace || z.country}</h3>
+    <div class="card-meta">
+      <span>📅 {termin(z)}</span>
+      <span>🌙 {noci(z.noci)}</span>
+      <span>⛳ {kol(z.golfPocet)}</span>
+    </div>
+    <div class="card-meta">
+      <span>🏨 {z.hotel} {z.hotelStars && <span class="stars">{'★'.repeat(z.hotelStars)}</span>}</span>
+      {z.strava && <span>🍽 {z.strava}</span>}
+    </div>
+    <div class="card-price">
+      <span class="price"><small>od </small>{czk(cena)}</span>
+      <small class="muted">za osobu{z.ceny.letenka ? ' vč. letenky' : ''}</small>
+    </div>
+  </div>
+</a>
