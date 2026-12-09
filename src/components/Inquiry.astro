@@ -3,7 +3,7 @@ import { CONTACT } from '../lib/data';
 interface Props { zajezd?: string; compact?: boolean; negolfiste?: boolean }
 const { zajezd, compact = false, negolfiste = true } = Astro.props;
 ---
-<form class="inquiry" data-inquiry data-to={CONTACT.email}>
+<form class="inquiry" data-inquiry data-to={CONTACT.email} data-key={CONTACT.web3formsKey} action="https://api.web3forms.com/submit" method="POST">
   {zajezd && <input type="hidden" name="zajezd" value={zajezd} />}
   <label>Jméno a příjmení<input name="jmeno" required autocomplete="name" /></label>
   <div class="row">
@@ -21,20 +21,63 @@ const { zajezd, compact = false, negolfiste = true } = Astro.props;
   </label>
   {!compact && <label>HCP (nepovinné)<input name="hcp" /></label>}
   <label>Poznámka<textarea name="poznamka" rows={compact ? 3 : 5}></textarea></label>
-  <label class="hp" aria-hidden="true">Nevyplňovat<input name="web" tabindex="-1" autocomplete="off" /></label>
+  <label class="hp" aria-hidden="true">Nevyplňovat<input name="botcheck" type="checkbox" tabindex="-1" autocomplete="off" /></label>
   <button class="btn btn-primary" type="submit">Odeslat nezávaznou poptávku</button>
-  <small class="muted">Otevře se váš e-mail s předvyplněnou zprávou na {CONTACT.email}.</small>
+  <p class="form-status" role="status" aria-live="polite" hidden></p>
+  <small class="muted">Odpovíme obvykle do druhého dne. Údaje použijeme jen k vyřízení poptávky.</small>
 </form>
+<style>
+  .form-status { margin: 0; padding: 10px 14px; border-radius: 10px; font-weight: 600; }
+  .form-status.ok { background: #e3f3d6; color: #2b6a1e; }
+  .form-status.err { background: #fff0dd; color: #a35a0b; }
+</style>
 <script>
+  const labels: Record<string, string> = { zajezd: 'Zájezd', jmeno: 'Jméno', email: 'E-mail', telefon: 'Telefon', golfiste: 'Golfistů', negolfiste: 'Negolfistů', pokoj: 'Pokoj', hcp: 'HCP', poznamka: 'Poznámka' };
+
   document.querySelectorAll<HTMLFormElement>('form[data-inquiry]').forEach((form) => {
-    form.addEventListener('submit', (e) => {
+    const status = form.querySelector<HTMLElement>('.form-status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const show = (text: string, ok: boolean, html = false) => {
+      status.hidden = false;
+      status.className = `form-status ${ok ? 'ok' : 'err'}`;
+      html ? (status.innerHTML = text) : (status.textContent = text);
+    };
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = new FormData(form);
-      if (f.get('web')) return;
-      const labels: Record<string, string> = { zajezd: 'Zájezd', jmeno: 'Jméno', email: 'E-mail', telefon: 'Telefon', golfiste: 'Golfistů', negolfiste: 'Negolfistů', pokoj: 'Pokoj', hcp: 'HCP', poznamka: 'Poznámka' };
+      if (f.get('botcheck')) return;
+      const zajezd = f.get('zajezd');
+      const subject = 'Poptávka z webu' + (zajezd ? ' – ' + zajezd : '');
       const body = Object.entries(labels).filter(([k]) => f.get(k)).map(([k, l]) => `${l}: ${f.get(k)}`).join('\n');
-      const subject = 'Poptávka z webu' + (f.get('zajezd') ? ' – ' + f.get('zajezd') : '');
-      window.location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+      const payload: Record<string, unknown> = {
+        access_key: form.dataset.key,
+        subject,
+        from_name: 'Web Epic Travel',
+        replyto: f.get('email'),
+      };
+      for (const [k, l] of Object.entries(labels)) if (f.get(k)) payload[l] = f.get(k);
+
+      button.disabled = true;
+      button.textContent = 'Odesílám…';
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) throw new Error(json.message || res.statusText);
+        form.reset();
+        show('Děkujeme, poptávka je odeslaná. Brzy se vám ozveme.', true);
+      } catch {
+        const mailto = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        show(`Poptávku se nepodařilo odeslat. <a href="${mailto}">Pošlete ji prosím e-mailem</a>, údaje už jsou předvyplněné.`, false, true);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Odeslat nezávaznou poptávku';
+      }
     });
   });
 </script>

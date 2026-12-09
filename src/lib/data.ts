@@ -25,6 +25,8 @@ export const CONTACT = {
   adresa: 'Kounice 423, 289 15 Kounice',
   ico: '24913979',
   dic: 'CZ24913979',
+  // Web3Forms access key: veřejný alias e-mailu info@epictravel.cz (není tajný)
+  web3formsKey: '2795812b-b0be-4714-9123-dc45a61998cc',
   instagram: 'https://www.instagram.com/epictravel.cz/',
   instagramName: '@epictravel.cz',
 };
