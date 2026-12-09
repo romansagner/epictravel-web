@@ -1,0 +1,9 @@
+{
+  // Cloudflare Workers – statický web (žádný serverový kód)
+  "name": "epictravel-web",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

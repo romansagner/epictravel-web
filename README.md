@@ -24,4 +24,4 @@ npm run dev     # náhled na http://localhost:4321
 npm run build   # výsledný web ve složce dist/
 ```
 
-Hosting: Cloudflare Pages, build command `npm run build`, output `dist`.
+Hosting: Cloudflare Workers (statické soubory, `wrangler.jsonc`). Build command `npm run build`, deploy command `npx wrangler deploy`.
