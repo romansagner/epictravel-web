@@ -101,8 +101,8 @@ const zajezdLabel = `${nazev}, ${termin(z)}`;
         <p class="muted" style="margin:0 0 16px">{z.probehly ? 'cena ' : ''}za osobu ve dvoulůžkovém pokoji{c.letenka ? ', vč. letenky' : ''}</p>
         {z.uzaverkaProsla && !z.probehly && <p class="note">Uzávěrka přihlášek proběhla. Napište nám, zda je ještě volné místo.</p>}
         {z.probehly
-          ? <><p>Chcete podobný zájezd? Napište nám a připravíme termín.</p><Inquiry zajezd={`Podobný jako: ${zajezdLabel}`} compact /></>
-          : <Inquiry zajezd={zajezdLabel} compact />}
+          ? <><p>Chcete podobný zájezd? Napište nám a připravíme termín.</p><Inquiry zajezd={`Podobný jako: ${zajezdLabel}`} compact negolfiste={c.negolfista > 0} /></>
+          : <Inquiry zajezd={zajezdLabel} compact negolfiste={c.negolfista > 0} />}
       </aside>
     </div>
   </div>

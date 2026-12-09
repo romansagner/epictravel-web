@@ -1,7 +1,7 @@
 ---
 import { CONTACT } from '../lib/data';
-interface Props { zajezd?: string; compact?: boolean }
-const { zajezd, compact = false } = Astro.props;
+interface Props { zajezd?: string; compact?: boolean; negolfiste?: boolean }
+const { zajezd, compact = false, negolfiste = true } = Astro.props;
 ---
 <form class="inquiry" data-inquiry data-to={CONTACT.email}>
   {zajezd && <input type="hidden" name="zajezd" value={zajezd} />}
@@ -10,10 +10,12 @@ const { zajezd, compact = false } = Astro.props;
     <label>E-mail<input name="email" type="email" required autocomplete="email" /></label>
     <label>Telefon<input name="telefon" type="tel" autocomplete="tel" /></label>
   </div>
-  <div class="row">
-    <label>Golfistů<input name="golfiste" type="number" min="0" value="1" /></label>
-    <label>Negolfistů<input name="negolfiste" type="number" min="0" value="0" /></label>
-  </div>
+  {negolfiste
+    ? <div class="row">
+        <label>Golfistů<input name="golfiste" type="number" min="0" value="1" /></label>
+        <label>Negolfistů<input name="negolfiste" type="number" min="0" value="0" /></label>
+      </div>
+    : <label>Počet golfistů<input name="golfiste" type="number" min="1" value="1" /></label>}
   <label>Pokoj
     <select name="pokoj"><option>Dvoulůžkový (double)</option><option>Jednolůžkový (single)</option></select>
   </label>
