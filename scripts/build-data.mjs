@@ -169,7 +169,9 @@ async function processPhotos(place) {
   if (raw !== folder) warn(`Číselník: složka „${raw}“ (${place.name}) má mezeru na začátku nebo konci.`);
   const dir = path.join(FOTO_SRC, sub, folder);
   if (!fs.existsSync(dir)) { warn(`Fotky: chybí fotky pro ${place.name} (složka _aaa/${sub}/${folder} je prázdná nebo neexistuje).`); return []; }
-  const files = fs.readdirSync(dir).filter((f) => IMG_RE.test(f)).sort(golfFirst(place.type));
+  // soubor logo.jpg (logo.png…) se zpracuje poslední, takže má přednost před jinými rozpoznanými logy
+  const files = fs.readdirSync(dir).filter((f) => IMG_RE.test(f)).sort(golfFirst(place.type))
+    .sort((a, b) => Number(/^logo\./i.test(a)) - Number(/^logo\./i.test(b)));
   if (!files.length) { warn(`Fotky: chybí fotky pro ${place.name} (složka _aaa/${sub}/${folder} je prázdná nebo neexistuje).`); return []; }
   const outDir = path.join(FOTO_OUT, sub, slugify(folder));
   fs.mkdirSync(outDir, { recursive: true });
