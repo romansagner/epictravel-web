@@ -23,7 +23,12 @@ const isHotel = p.type === 'hotel';
     </div>
     <Gallery photos={p.photos} alt={p.name} fallback={p.name} />
     <div style="padding:40px 0 72px">
-      {p.popis ? <p style="max-width:760px;font-size:1.1rem">{p.popis}</p> : <p class="muted">Popis připravujeme.</p>}
+      <div style="display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap">
+        <div style="max-width:760px;flex:1 1 420px">
+          {p.popis ? String(p.popis).split(/\n\s*\n/).map((para) => <p style="font-size:1.1rem">{para}</p>) : <p class="muted">Popis připravujeme.</p>}
+        </div>
+        {p.logo && <img src={p.logo} alt={`Logo ${p.name}`} style="max-width:200px;max-height:120px;object-fit:contain" />}
+      </div>
       {trips.length > 0 && <>
         <h2 style="margin-top:40px">{isHotel ? 'Zájezdy s ubytováním v tomto hotelu' : 'Zájezdy, kde se tu hraje'}</h2>
         <div class="grid" style="margin-top:20px">{trips.map((z) => <TripCard z={z} />)}</div>

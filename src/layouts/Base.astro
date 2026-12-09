@@ -59,13 +59,15 @@ const ogImage = new URL(image || '/logo.png', Astro.site).href;
           <div>
             <strong>Kontakt</strong>
             <ul class="clean" style="margin-top:8px">
+              <li><a href={CONTACT.telefonHref}>{CONTACT.telefon}</a></li>
               <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
+              <li><a href={CONTACT.instagram} target="_blank" rel="noopener">Instagram {CONTACT.instagramName}</a></li>
               <li><a href="/kontakt/">Poptávkový formulář</a></li>
               <li><a href="/o-nas/">O nás</a></li>
             </ul>
           </div>
         </div>
-        <p class="small">© {new Date().getFullYear()} Epic Travel · {CONTACT.web}</p>
+        <p class="small">© {new Date().getFullYear()} {CONTACT.firma} · {CONTACT.adresa} · IČO {CONTACT.ico} · DIČ {CONTACT.dic}</p>
       </div>
     </footer>
     <script>

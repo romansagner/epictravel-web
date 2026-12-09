@@ -4,6 +4,7 @@ import ExcelJS from 'exceljs';
 import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DATA = path.join(ROOT, 'data');
@@ -143,6 +144,23 @@ function readZajezdy(ws) {
 
 // ---------- FOTKY ----------
 const IMG_RE = /\.(jpe?g|png|webp)$/i;
+
+// Logo poznáme podle názvu, nebo podle toho, že je z většiny bílé pozadí.
+async function isLogo(file) {
+  if (/logo/i.test(path.basename(file))) return true;
+  const { data, info } = await sharp(file).resize(64, 64, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  let white = 0;
+  for (let i = 0; i < data.length; i += info.channels) if (data[i] > 235 && data[i + 1] > 235 && data[i + 2] > 235) white++;
+  return white / (64 * 64) > 0.45;
+}
+// Fotky s „golf“ v názvu dáme dopředu (hlavní fotka hřiště má být golfová).
+const golfFirst = (type) => (a, b) => {
+  if (type === 'golf') {
+    const ga = /golf/i.test(a) ? 0 : 1, gb = /golf/i.test(b) ? 0 : 1;
+    if (ga !== gb) return ga - gb;
+  }
+  return a.localeCompare(b, 'cs', { numeric: true });
+};
 async function processPhotos(place) {
   if (!place.folder) return [];
   const sub = place.type === 'hotel' ? 'hotel' : 'golf';
@@ -151,14 +169,22 @@ async function processPhotos(place) {
   if (raw !== folder) warn(`Číselník: složka „${raw}“ (${place.name}) má mezeru na začátku nebo konci.`);
   const dir = path.join(FOTO_SRC, sub, folder);
   if (!fs.existsSync(dir)) { warn(`Fotky: chybí fotky pro ${place.name} (složka _aaa/${sub}/${folder} je prázdná nebo neexistuje).`); return []; }
-  const files = fs.readdirSync(dir).filter((f) => IMG_RE.test(f)).sort((a, b) => a.localeCompare(b, 'cs', { numeric: true }));
+  const files = fs.readdirSync(dir).filter((f) => IMG_RE.test(f)).sort(golfFirst(place.type));
   if (!files.length) { warn(`Fotky: chybí fotky pro ${place.name} (složka _aaa/${sub}/${folder} je prázdná nebo neexistuje).`); return []; }
   const outDir = path.join(FOTO_OUT, sub, slugify(folder));
   fs.mkdirSync(outDir, { recursive: true });
   const result = [];
-  for (const [i, f] of files.entries()) {
+  let n = 0;
+  for (const f of files) {
     const src = path.join(dir, f);
-    const base = `${String(i + 1).padStart(2, '0')}`;
+    if (await isLogo(src)) {
+      const out = path.join(outDir, 'logo.webp');
+      await sharp(src).trim({ threshold: 20 }).resize({ width: 360, height: 200, fit: 'inside', withoutEnlargement: true }).webp({ quality: 85 }).toFile(out);
+      place.logo = `/foto/${sub}/${slugify(folder)}/logo.webp`;
+      continue;
+    }
+    n++;
+    const base = `${String(n).padStart(2, '0')}`;
     const big = path.join(outDir, `${base}.webp`);
     const small = path.join(outDir, `${base}-s.webp`);
     const srcTime = fs.statSync(src).mtimeMs;
@@ -168,7 +194,9 @@ async function processPhotos(place) {
       await img.clone().resize({ width: 720, withoutEnlargement: true }).webp({ quality: 72 }).toFile(small);
     }
     const meta = await sharp(big).metadata();
+    const id = crypto.createHash('md5').update(fs.readFileSync(src)).digest('hex').slice(0, 12);
     result.push({
+      id,
       src: `/foto/${sub}/${slugify(folder)}/${base}.webp`,
       thumb: `/foto/${sub}/${slugify(folder)}/${base}-s.webp`,
       w: meta.width, h: meta.height,
@@ -200,10 +228,23 @@ await wb.xlsx.readFile(XLSX);
 const { places, destinace } = readCiselnik(wb.getWorksheet('CISELNIK'));
 const zajezdyAll = readZajezdy(wb.getWorksheet('ZAJEZD'));
 
+// popisy z data/popisy.md (nadpis „## Název“ = PLACE v číselníku)
+const popisy = new Map();
+const popisyFile = path.join(DATA, 'popisy.md');
+if (fs.existsSync(popisyFile)) {
+  let cur = null;
+  for (const line of fs.readFileSync(popisyFile, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^##\s+(.+?)\s*$/);
+    if (m) { cur = m[1].toLowerCase(); popisy.set(cur, []); continue; }
+    if (cur) popisy.get(cur).push(line);
+  }
+}
 const byName = new Map();
 for (const p of places) {
   const key = `${p.type}:${p.name.toLowerCase()}`;
   p.slug = slugify(p.name);
+  if (!p.popis && popisy.has(p.name.toLowerCase())) p.popis = popisy.get(p.name.toLowerCase()).join('\n').trim();
+  if (!p.popis) warn(`Popis: chybí popis pro ${p.name} (doplň do data/popisy.md nebo sloupce POPIS).`);
   p.photos = await processPhotos(p);
   byName.set(key, p);
 }

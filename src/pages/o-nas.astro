@@ -1,13 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
+import { CONTACT, zajezdy, hriste, countries } from '../lib/data';
 ---
-<Base title="O nás" description="Epic Travel – golfové zájezdy s turnajem a skvělou partou.">
+<Base title="O nás" description={`${CONTACT.firma} – golfové zájezdy s turnajem a skvělou partou.`}>
   <section class="section">
-    <div class="wrap" style="max-width:780px">
+    <div class="wrap" style="max-width:820px">
       <div class="eyebrow">O nás</div>
       <h1>Epic Travel</h1>
-      <p style="font-size:1.15rem">Jsme golfisté a golf je pro nás hlavně radost ze hry a dobrá parta. Proto pořádáme zájezdy, na kterých máte všechno zařízené: hotel, tee times, transfery i turnaj o ceny.</p>
-      <p class="note">Text této stránky je zatím zástupný. Doplníme představení týmu, fotku a údaje o cestovní kanceláři.</p>
+      <p style="font-size:1.15rem">Jsme golfisté a golf je pro nás hlavně radost ze hry a dobrá parta. Proto pořádáme zájezdy, na kterých je všechno zařízené: hotel, tee times na prověřených hřištích, transfery a na většině zájezdů i turnaj o ceny. Vy jen přijedete a hrajete.</p>
+      <p>Jezdíme v menších skupinách, aby se dalo všechno pružně přizpůsobit. Přidat se mohou i negolfisté a na volné dny vždy doporučíme, co v okolí stojí za to vidět. Aktuálně vás vezeme do {countries.length} zemí na {hriste.length} hřišť.</p>
+      <div class="features" style="margin:32px 0">
+        <div class="feature"><h3>{CONTACT.osoba}</h3><p class="muted" style="margin:0">{CONTACT.funkce}, {CONTACT.firma}</p><p style="margin:.6em 0 0"><a href={CONTACT.telefonHref}>{CONTACT.telefon}</a><br /><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p></div>
+        <div class="feature"><h3>Firemní údaje</h3><p class="muted" style="margin:0">{CONTACT.firma}<br />{CONTACT.adresa}<br />IČO: {CONTACT.ico}<br />DIČ: {CONTACT.dic}</p></div>
+      </div>
+      <p><a class="btn btn-primary" href="/zajezdy/">Prohlédnout zájezdy</a></p>
     </div>
   </section>
 </Base>

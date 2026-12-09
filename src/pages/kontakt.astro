@@ -3,16 +3,24 @@ import Base from '../layouts/Base.astro';
 import Inquiry from '../components/Inquiry.astro';
 import { CONTACT } from '../lib/data';
 ---
-<Base title="Kontakt a poptávka" description="Pošlete nám nezávaznou poptávku golfového zájezdu.">
+<Base title="Kontakt a poptávka" description={`Kontakt na ${CONTACT.firma}: ${CONTACT.telefon}, ${CONTACT.email}. Pošlete nám nezávaznou poptávku golfového zájezdu.`}>
   <section class="section">
     <div class="wrap layout" style="padding-top:0">
       <div>
         <div class="eyebrow">Kontakt</div>
-        <h1>Napište nám</h1>
-        <p>Máte zájem o některý zájezd, nebo chcete golfový výlet na míru pro partu či firmu? Ozvěte se, odpovíme obvykle do druhého dne.</p>
-        <p><strong>E-mail:</strong> <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>
+        <h1>Napište nebo zavolejte</h1>
+        <p>Máte zájem o některý zájezd, nebo chcete golfový výlet na míru pro partu či firmu? Ozvěte se, rádi poradíme.</p>
+        <div class="facts" style="margin-top:24px">
+          <div class="fact"><div class="k">Telefon</div><div class="v"><a href={CONTACT.telefonHref}>{CONTACT.telefon}</a></div></div>
+          <div class="fact"><div class="k">E-mail</div><div class="v"><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></div></div>
+          <div class="fact"><div class="k">Instagram</div><div class="v"><a href={CONTACT.instagram} target="_blank" rel="noopener">{CONTACT.instagramName}</a></div></div>
+        </div>
+        <h2 style="font-size:1.3rem">Kontaktní osoba</h2>
+        <p><strong>{CONTACT.osoba}</strong><br />{CONTACT.funkce}, {CONTACT.firma}</p>
+        <h2 style="font-size:1.3rem">Firemní údaje</h2>
+        <p>{CONTACT.firma}<br />{CONTACT.adresa}<br />IČO: {CONTACT.ico}<br />DIČ: {CONTACT.dic}</p>
       </div>
-      <div class="aside" style="position:static"><Inquiry /></div>
+      <div class="aside" style="position:static"><h2 style="font-size:1.3rem">Nezávazná poptávka</h2><Inquiry /></div>
     </div>
   </section>
 </Base>
