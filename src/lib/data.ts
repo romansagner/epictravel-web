@@ -49,7 +49,7 @@ export function photosOf(z: Zajezd): Photo[] {
   const seen = new Set<string>();
   return ordered.filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
 }
-export const coverOf = (z: Zajezd): Photo | undefined => photosOf(z)[0];
+export const coverOf = (z: Zajezd): Photo | undefined => (z.letak as Photo | null) || photosOf(z)[0];
 
 export const tripsWithPlace = (p: Place, list: Zajezd[] = zajezdy) =>
   list.filter((z) => (p.type === 'hotel' ? z.hotelSlug === p.slug : z.golfSlugs.includes(p.slug)));

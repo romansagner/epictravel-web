@@ -26,7 +26,7 @@ const priceRows: [string, number, boolean?][] = [
 const visibleRows = priceRows.filter(([, v]) => v > 0);
 const zajezdLabel = `${nazev}, ${termin(z)}`;
 ---
-<Base title={`${nazev} ${termin(z)}`} description={`Golfový zájezd ${nazev}: ${noci(z.noci)}, ${kol(z.golfPocet)}, hotel ${z.hotel}. Cena od ${czk(c.totDouble || c.double)} za osobu.`} image={photos[0]?.src}>
+<Base title={`${nazev} ${termin(z)}`} description={z.letak ? `Golfový zájezd ${nazev}, ${termin(z)}, ${noci(z.noci)}. Podrobnosti a cena v letáku.` : `Golfový zájezd ${nazev}: ${noci(z.noci)}, ${kol(z.golfPocet)}, hotel ${z.hotel}. Cena od ${czk(c.totDouble || c.double)} za osobu.`} image={z.letak?.src || photos[0]?.src}>
   <div class="wrap">
     <div class="detail-head">
       <p><a href={z.probehly ? '/zajezdy/#archiv' : '/zajezdy/'}>← {z.probehly ? 'Archiv zájezdů' : 'Všechny zájezdy'}</a></p>
@@ -34,14 +34,19 @@ const zajezdLabel = `${nazev}, ${termin(z)}`;
       <div class="eyebrow">{z.country}{z.turnaj.length > 0 && ' · zájezd s turnajem'}</div>
       <h1 class="flag-title">{z.flag && <img class="flag" src={z.flag} alt={`Vlajka: ${z.country}`} />}<span>{nazev}</span></h1>
       <div class="meta">
-        <span>📅 {termin(z)}</span><span>🌙 {noci(z.noci)}</span><span>⛳ {kol(z.golfPocet)}</span>
+        <span>📅 {termin(z)}</span><span>🌙 {noci(z.noci)}</span>{z.golfPocet > 0 && <span>⛳ {kol(z.golfPocet)}</span>}
         <span class={`badge badge-${stav.tone}`}>{stav.text}</span>
       </div>
     </div>
-    <Gallery photos={photos} alt={nazev} fallback={z.country} />
+    {!z.letak && <Gallery photos={photos} alt={nazev} fallback={z.country} />}
 
     <div class="layout">
-      <div>
+      {z.letak ? <div>
+        <section class="block letak" style="border-top:0;padding-top:0">
+          <a href={z.letak.file} target="_blank" rel="noopener"><img src={z.letak.src} width={z.letak.w} height={z.letak.h} alt={`Leták zájezdu ${nazev}`} /></a>
+          <p class="muted" style="margin-top:12px">Program, ubytování i cena jsou v letáku. <a href={z.letak.file} target="_blank" rel="noopener">Otevřít leták v plné velikosti</a></p>
+        </section>
+      </div> : <div>
         <div class="facts">
           <div class="fact"><div class="k">Hotel</div><div class="v">{hotel ? <a href={`/hotely/${hotel.slug}/`}>{z.hotel}</a> : z.hotel} {z.hotelStars && <span class="stars">{'★'.repeat(z.hotelStars)}</span>}</div></div>
           {z.strava && <div class="fact"><div class="k">Strava</div><div class="v">{z.strava}</div></div>}
@@ -95,12 +100,15 @@ const zajezdLabel = `${nazev}, ${termin(z)}`;
           </div>
         </section>
 
-      </div>
+      </div>}
 
       <aside class="aside" id="poptavka">
         {z.probehly && <div class="eyebrow">Zájezd proběhl</div>}
-        <div class="price" style="font-size:1.8rem">{czk(c.totDouble || c.double)}</div>
-        <p class="muted" style="margin:0 0 16px">{z.probehly ? 'cena ' : ''}za osobu ve dvoulůžkovém pokoji{c.letenka ? ', vč. letenky' : ''}</p>
+        {(c.totDouble || c.double) > 0
+          ? <><div class="price" style="font-size:1.8rem">{czk(c.totDouble || c.double)}</div>
+              <p class="muted" style="margin:0 0 16px">{z.probehly ? 'cena ' : ''}za osobu ve dvoulůžkovém pokoji{c.letenka ? ', vč. letenky' : ''}</p></>
+          : <><div class="price" style="font-size:1.5rem">Cena v letáku</div>
+              <p class="muted" style="margin:0 0 16px">Napište nám a pošleme podrobnosti i aktuální dostupnost.</p></>}
         {z.uzaverkaProsla && !z.probehly && <p class="note">Uzávěrka přihlášek proběhla. Napište nám, zda je ještě volné místo.</p>}
         {z.probehly
           ? <><p>Chcete podobný zájezd? Napište nám a připravíme termín.</p><Inquiry zajezd={`Podobný jako: ${zajezdLabel}`} compact negolfiste={c.negolfista > 0} /></>

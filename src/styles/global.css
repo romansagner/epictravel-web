@@ -212,3 +212,7 @@ dialog.lightbox button { position: fixed; top: 16px; right: 20px; background: no
 .hero-slider .dots button.on { background: #fff; }
 .hero-slider { min-height: 620px; }
 .hero-slider::after { background: linear-gradient(90deg, rgba(8,30,29,.72) 0%, rgba(8,30,29,.3) 55%, rgba(8,30,29,.05) 100%), linear-gradient(180deg, rgba(8,30,29,0) 55%, rgba(8,30,29,.45) 100%); }
+.card-media > img.img-letak { object-position: top; }
+.letak { margin: 8px 0 0; }
+.letak > a { display: block; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: #fff; }
+.letak img { width: 100%; height: auto; display: block; }

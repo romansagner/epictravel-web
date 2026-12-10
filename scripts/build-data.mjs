@@ -138,6 +138,7 @@ function readZajezdy(ws) {
       neobsahuje: lines(col(r, 'CENA_NEOBSAHUJE')),
       program: lines(col(r, 'PROGRAM_POBYTU')),
       stav: col(r, 'STAV') || null,
+      letakPath: col(r, 'LETÁK') ? String(col(r, 'LETÁK')).trim() : null,
     });
   }
   return out;
@@ -293,18 +294,35 @@ const today = process.env.ET_TODAY || new Date().toISOString().slice(0, 10);
 const zajezdy = [];
 for (const z of zajezdyAll) {
   const label = `Zájezd ${z.id} (${z.country}, ${z.od})`;
+  // zájezd s letákem: detaily jsou jen v letáku (obrázek), hotel a hřiště se neřeší
+  z.letak = null;
+  if (z.letakPath) {
+    const rel = z.letakPath.replace(/\\/g, '/').replace(/^\.?\//, '');
+    const src = path.join(DATA, rel);
+    if (!fs.existsSync(src)) warn(`${label}: leták ${z.letakPath} neexistuje.`);
+    else {
+      const name = slugify(`${z.country}-${z.destinace || ''}-${z.od}`);
+      const outDir = path.join(FOTO_OUT, 'letak');
+      fs.mkdirSync(outDir, { recursive: true });
+      await sharp(src).rotate().resize({ width: 1700, withoutEnlargement: true }).webp({ quality: 85 }).toFile(path.join(outDir, `${name}.webp`));
+      await sharp(src).rotate().resize({ width: 720 }).webp({ quality: 75 }).toFile(path.join(outDir, `${name}-s.webp`));
+      fs.copyFileSync(src, path.join(outDir, `${name}${path.extname(src).toLowerCase()}`));
+      const meta = await sharp(path.join(outDir, `${name}.webp`)).metadata();
+      z.letak = { id: 'letak-' + name, src: `/foto/letak/${name}.webp`, thumb: `/foto/letak/${name}-s.webp`, file: `/foto/letak/${name}${path.extname(src).toLowerCase()}`, w: meta.width, h: meta.height };
+    }
+  }
   // proběhlé zájezdy zůstávají na webu v archivu
   z.probehly = !!((z.do || z.od) < today);
   z.status = z.probehly ? 'proběhlý' : 'budoucí';
   z.slug = `${slugify(z.country)}-${slugify(z.destinace || '')}-${z.od.slice(0, 7)}`;
   const hotel = z.hotel ? byName.get(`hotel:${z.hotel.toLowerCase()}`) : null;
-  if (z.hotel && !hotel) warn(`${label}: hotel „${z.hotel}“ není v číselníku.`);
+  if (z.hotel && !hotel && !z.letakPath) warn(`${label}: hotel „${z.hotel}“ není v číselníku.`);
   z.hotelSlug = hotel?.slug || null;
   if (!z.hotelStars && hotel?.stars) z.hotelStars = hotel.stars;
   z.golfSlugs = [];
   for (const g of z.golfy) {
     const gp = byName.get(`golf:${g.toLowerCase()}`);
-    if (!gp) warn(`${label}: hřiště „${g}“ není v číselníku.`);
+    if (!gp && !z.letakPath) warn(`${label}: hřiště „${g}“ není v číselníku.`);
     else if (!z.golfSlugs.includes(gp.slug)) z.golfSlugs.push(gp.slug);
   }
   if (z.od && z.do && z.noci) {

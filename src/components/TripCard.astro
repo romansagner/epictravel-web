@@ -10,7 +10,7 @@ const titul = titulZajezdu(z);
 ---
 <a class={`card${z.probehly ? ' card-past' : ''}`} href={`/zajezdy/${z.slug}/`} data-country={z.country} data-month={z.od.slice(0, 7)}>
   <div class="card-media">
-    {cover ? <img src={cover.thumb} alt={titul} loading="lazy" width="720" height="450" /> : <div class="ph">{z.country}</div>}
+    {cover ? <img src={cover.thumb} alt={titul} loading="lazy" width="720" height="450" class={z.letak ? 'img-letak' : ''} /> : <div class="ph">{z.country}</div>}
     <div class="card-badges">
       <span class={`badge badge-${stav.tone}`}>{stav.text}</span>
       {z.turnaj.length > 0 && <span class="badge badge-turnaj">Turnaj</span>}
@@ -23,15 +23,18 @@ const titul = titulZajezdu(z);
     <div class="card-meta">
       <span>📅 {termin(z)}</span>
       <span>🌙 {noci(z.noci)}</span>
-      <span>⛳ {kol(z.golfPocet)}</span>
+      {z.golfPocet > 0 && <span>⛳ {kol(z.golfPocet)}</span>}
     </div>
-    <div class="card-meta">
+    {z.hotel && <div class="card-meta">
       <span>🏨 {z.hotel} {z.hotelStars && <span class="stars">{'★'.repeat(z.hotelStars)}</span>}</span>
       {z.strava && <span>🍽 {z.strava}</span>}
-    </div>
+    </div>}
+    {z.letak && <div class="card-meta"><span>📄 Podrobnosti v letáku</span></div>}
     <div class="card-price">
-      <span class="price"><small>{z.probehly ? 'cena ' : 'od '}</small>{czk(cena)}</span>
-      <small class="muted">za osobu{z.ceny.letenka ? ' vč. letenky' : ''}</small>
+      {cena > 0
+        ? <><span class="price"><small>{z.probehly ? 'cena ' : 'od '}</small>{czk(cena)}</span>
+            <small class="muted">za osobu{z.ceny.letenka ? ' vč. letenky' : ''}</small></>
+        : <><span class="price" style="font-size:1.1rem">Cena v letáku</span><small class="muted">nebo na dotaz</small></>}
     </div>
   </div>
 </a>
