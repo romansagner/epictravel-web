@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Inquiry from '../../components/Inquiry.astro';
 import Gallery from '../../components/Gallery.astro';
-import { vsechnyZajezdy, photosOf, hotelOf, golfsOf, czk, termin, noci, kol, datum, titulZajezdu, stavZajezdu, type Zajezd } from '../../lib/data';
+import { vsechnyZajezdy, photosOf, hotelOf, golfsOf, czk, termin, noci, kol, datum, titulZajezdu, stavZajezdu, programPobytu, type Zajezd } from '../../lib/data';
 
 export function getStaticPaths() {
   return vsechnyZajezdy.map((z) => ({ params: { slug: z.slug }, props: { z } }));
@@ -14,6 +14,7 @@ const golfs = golfsOf(z);
 const stav = stavZajezdu(z);
 const c = z.ceny;
 const nazev = titulZajezdu(z);
+const program = programPobytu(z);
 const priceRows: [string, number, boolean?][] = [
   ['Pobyt a golf, dvoulůžkový pokoj', c.double],
   ['Letenka', c.letenka],
@@ -31,7 +32,7 @@ const zajezdLabel = `${nazev}, ${termin(z)}`;
       <p><a href={z.probehly ? '/zajezdy/#archiv' : '/zajezdy/'}>← {z.probehly ? 'Archiv zájezdů' : 'Všechny zájezdy'}</a></p>
       {z.probehly && <p class="note">Tento zájezd už proběhl a je v archivu. Podívejte se na <a href="/zajezdy/">aktuální nabídku</a> nebo nám napište o podobný termín.</p>}
       <div class="eyebrow">{z.country}{z.turnaj.length > 0 && ' · zájezd s turnajem'}</div>
-      <h1>{nazev}</h1>
+      <h1 class="flag-title">{z.flag && <img class="flag" src={z.flag} alt={`Vlajka: ${z.country}`} />}<span>{nazev}</span></h1>
       <div class="meta">
         <span>📅 {termin(z)}</span><span>🌙 {noci(z.noci)}</span><span>⛳ {kol(z.golfPocet)}</span>
         <span class={`badge badge-${stav.tone}`}>{stav.text}</span>
@@ -42,7 +43,7 @@ const zajezdLabel = `${nazev}, ${termin(z)}`;
     <div class="layout">
       <div>
         <div class="facts">
-          <div class="fact"><div class="k">Hotel</div><div class="v">{z.hotel} {z.hotelStars && <span class="stars">{'★'.repeat(z.hotelStars)}</span>}</div></div>
+          <div class="fact"><div class="k">Hotel</div><div class="v">{hotel ? <a href={`/hotely/${hotel.slug}/`}>{z.hotel}</a> : z.hotel} {z.hotelStars && <span class="stars">{'★'.repeat(z.hotelStars)}</span>}</div></div>
           {z.strava && <div class="fact"><div class="k">Strava</div><div class="v">{z.strava}</div></div>}
           {z.doprava && <div class="fact"><div class="k">Doprava</div><div class="v">{z.doprava}</div></div>}
           <div class="fact"><div class="k">Golf</div><div class="v">{kol(z.golfPocet)}</div></div>
@@ -54,12 +55,16 @@ const zajezdLabel = `${nazev}, ${termin(z)}`;
           <h2>Golf</h2>
           {golfs.length > 0 && <div class="place-list" style="margin-bottom:20px">
             {golfs.map((g) => <a class="place-item" href={`/hriste/${g.slug}/`}>
-              {g.photos[0] ? <img src={g.photos[0].thumb} alt="" loading="lazy" /> : <span class="ph"></span>}
+              {g.logo ? <span class="logo-circle"><img src={g.logo} alt={`Logo ${g.name}`} loading="lazy" /></span> : g.photos[0] ? <img src={g.photos[0].thumb} alt="" loading="lazy" /> : <span class="ph"></span>}
               <span><strong>{g.name}</strong><br /><small class="muted">{g.country}</small></span>
             </a>)}
           </div>}
-          {z.golfProgram.length > 0 && <><h3>Program golfu</h3><ol class="program">{z.golfProgram.map((l) => <li>{l}</li>)}</ol></>}
         </section>
+
+        {program.length > 0 && <section class="block">
+          <h2>Program pobytu</h2>
+          <ul class="program-list">{program.map((p) => <li class={p.date ? '' : 'note-line'}>{p.date && <span class="pdate">{p.date}</span>}{p.text}</li>)}</ul>
+        </section>}
 
         {z.turnaj.length > 0 && <section class="block">
           <h2>Turnaj</h2>
@@ -68,7 +73,8 @@ const zajezdLabel = `${nazev}, ${termin(z)}`;
 
         {hotel && <section class="block">
           <h2>Ubytování</h2>
-          <p><strong>{hotel.name}</strong> {hotel.stars && <span class="stars">{'★'.repeat(hotel.stars)}</span>}{z.strava && <>, {z.strava}</>}</p>
+          {hotel.logo && <span class="logo-circle" style="float:right;width:84px;height:84px;margin-left:16px"><img src={hotel.logo} alt={`Logo ${hotel.name}`} /></span>}
+          <p><strong><a href={`/hotely/${hotel.slug}/`}>{hotel.name}</a></strong> {hotel.stars && <span class="stars">{'★'.repeat(hotel.stars)}</span>}{z.strava && <>, {z.strava}</>}</p>
           {hotel.popis && <p>{hotel.popis}</p>}
           <p><a href={`/hotely/${hotel.slug}/`}>Více o hotelu</a>{hotel.map && <> · <a href={hotel.map} target="_blank" rel="noopener">Mapa</a></>}</p>
         </section>}
@@ -89,10 +95,6 @@ const zajezdLabel = `${nazev}, ${termin(z)}`;
           </div>
         </section>
 
-        {z.program.length > 0 && <section class="block">
-          <h2>Program pobytu</h2>
-          {z.program.map((l) => <p>{l}</p>)}
-        </section>}
       </div>
 
       <aside class="aside" id="poptavka">

@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import { hotely, tripsWithPlace, archiv } from '../../lib/data';
+const byCountry = [...new Set(hotely.map((h) => h.country))].map((c) => ({ c, flag: hotely.find((h) => h.country === c)?.flag, list: hotely.filter((h) => h.country === c) }));
+const pocet = (n: number) => `${n} ${n === 1 ? 'zájezd' : n < 5 ? 'zájezdy' : 'zájezdů'}`;
+---
+<Base title="Hotely" description="Hotely a resorty, kde bydlíme na golfových zájezdech Epic Travel.">
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">Kde bydlíme</div>
+      <h1>Hotely</h1>
+      {byCountry.map(({ c, flag, list }) => <div class="country-group">
+        <div class="country-head">{flag && <img src={flag} alt="" />}<h2>{c}</h2></div>
+        <div class="grid">
+          {list.map((h) => {
+            const trips = tripsWithPlace(h);
+            const past = tripsWithPlace(h, archiv);
+            return <a class="card" href={`/hotely/${h.slug}/`}>
+              <div class="card-media">
+                {h.photos[0] ? <img src={h.photos[0].thumb} alt={h.name} loading="lazy" /> : <div class="ph">{h.name}</div>}
+                {h.logo && <span class="card-logo"><img src={h.logo} alt={`Logo ${h.name}`} loading="lazy" /></span>}
+              </div>
+              <div class="card-body">
+                <h3>{h.name}</h3>
+                {h.stars && <div class="stars">{'★'.repeat(h.stars)}</div>}
+                <div class="card-meta">{trips.length ? `${pocet(trips.length)} v nabídce` : past.length ? 'jen v archivu' : 'mimo aktuální nabídku'}</div>
+                {trips.length > 0 && <ul class="clean muted" style="font-size:.92rem">{trips.map((z) => <li>📅 {z.destinace}{z.nazev ? ` – ${z.nazev}` : ''}, {new Date(z.od + 'T12:00').toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' })}</li>)}</ul>}
+              </div>
+            </a>;
+          })}
+        </div>
+      </div>)}
+    </div>
+  </section>
+</Base>

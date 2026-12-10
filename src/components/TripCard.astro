@@ -6,18 +6,20 @@ const cover = coverOf(z);
 const stav = stavZajezdu(z);
 const hotel = hotelOf(z);
 const cena = z.ceny.totDouble || z.ceny.double;
+const titul = titulZajezdu(z);
 ---
 <a class={`card${z.probehly ? ' card-past' : ''}`} href={`/zajezdy/${z.slug}/`} data-country={z.country} data-month={z.od.slice(0, 7)}>
   <div class="card-media">
-    {cover ? <img src={cover.thumb} alt={titulZajezdu(z)} loading="lazy" width="720" height="450" /> : <div class="ph">{z.country}</div>}
+    {cover ? <img src={cover.thumb} alt={titul} loading="lazy" width="720" height="450" /> : <div class="ph">{z.country}</div>}
     <div class="card-badges">
       <span class={`badge badge-${stav.tone}`}>{stav.text}</span>
       {z.turnaj.length > 0 && <span class="badge badge-turnaj">Turnaj</span>}
     </div>
+    {hotel?.logo && <span class="card-logo" title={hotel.name}><img src={hotel.logo} alt={`Logo ${hotel.name}`} loading="lazy" /></span>}
   </div>
   <div class="card-body">
-    <div class="eyebrow" style="margin:0">{z.country}</div>
-    <h3>{z.destinace || z.country}</h3>
+    <div class="eyebrow eyebrow-flag" style="margin:0">{z.flag && <img class="flag-sm" src={z.flag} alt="" />}{z.country}</div>
+    <h3>{titul}</h3>
     <div class="card-meta">
       <span>📅 {termin(z)}</span>
       <span>🌙 {noci(z.noci)}</span>

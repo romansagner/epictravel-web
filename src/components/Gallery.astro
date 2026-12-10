@@ -1,14 +1,17 @@
 ---
 import type { Photo } from '../lib/data';
-interface Props { photos: Photo[]; alt: string; fallback: string }
-const { photos, alt, fallback } = Astro.props;
+interface Props { photos: Photo[]; alt: string; fallback: string; logo?: string | null }
+const { photos, alt, fallback, logo } = Astro.props;
 const shown = photos.slice(0, 5);
 ---
+<div class="gallery-wrap">
+{logo && <span class="gallery-logo"><img src={logo} alt={`Logo ${alt}`} /></span>}
 {shown.length === 0 ? <div class="gallery-empty">{fallback}</div> : (
   <div class={`gallery n${shown.length}`} data-gallery>
     {shown.map((p, i) => <a href={p.src} data-full={p.src}><img src={i === 0 ? p.src : p.thumb} alt={`${alt} – foto ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} /></a>)}
   </div>
 )}
+</div>
 <dialog class="lightbox" id="lightbox"><button aria-label="Zavřít">×</button><img alt="" /></dialog>
 <script>
   const dlg = document.getElementById('lightbox') as HTMLDialogElement | null;

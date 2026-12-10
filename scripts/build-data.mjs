@@ -111,6 +111,7 @@ function readZajezdy(ws) {
       id: col(r, 'ZID'),
       country: String(country),
       destinace: col(r, 'DESTINACE') ? String(col(r, 'DESTINACE')) : null,
+      nazev: col(r, 'NÁZEV_ZÁJEZDU') ? String(col(r, 'NÁZEV_ZÁJEZDU')).trim() : null,
       od: toISO(od),
       do: toISO(col(r, 'DATUM_DO')),
       noci: toNum(col(r, 'POČET_NOCÍ')) || null,
@@ -211,17 +212,39 @@ async function makeLogo() {
   const src = path.join(FOTO_SRC, 'ET_logo_color.jpg');
   if (!fs.existsSync(src)) return;
   const out = path.join(ROOT, 'public', 'logo.png');
-  const meta = await sharp(src).metadata();
-  const size = Math.min(meta.width, meta.height);
-  // logo je kruh na bílém pozadí: ořízneme kruhovou maskou
-  const r = Math.round(size * 0.395);
-  const cx = Math.round(meta.width / 2), cy = Math.round(meta.height * 0.5);
-  const mask = Buffer.from(`<svg width="${meta.width}" height="${meta.height}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff"/></svg>`);
-  const maskPng = await sharp(mask).resize(meta.width, meta.height).png().toBuffer();
-  const masked = await sharp(src).ensureAlpha().composite([{ input: maskPng, blend: 'dest-in' }]).png().toBuffer();
-  await sharp(masked).extract({ left: cx - r, top: cy - r, width: 2 * r, height: 2 * r })
-    .resize(320).png().toFile(out);
+  // logo je kruh na bílém pozadí: ořízneme bílý okraj a pak kruhovou maskou
+  const trimmed = await sharp(src).flatten({ background: '#fff' }).trim({ threshold: 30 }).toBuffer();
+  const meta = await sharp(trimmed).metadata();
+  const size = Math.max(meta.width, meta.height);
+  const square = await sharp(trimmed).resize(size, size, { fit: 'contain', background: '#fff' }).png().toBuffer();
+  const mask = Buffer.from(`<svg width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="#fff"/></svg>`);
+  const maskPng = await sharp(mask).resize(size, size).png().toBuffer();
+  const round = await sharp(square).ensureAlpha().composite([{ input: maskPng, blend: 'dest-in' }]).png().toBuffer();
+  await sharp(round).resize(320).png().toFile(out);
   await sharp(out).resize(64).png().toFile(path.join(ROOT, 'public', 'favicon.png'));
+}
+
+// ---------- VLAJKY ----------
+const FLAG_CODES = {
+  'turecko': 'tr', 'italie': 'it', 'thajsko': 'th', 'spanelsko': 'es', 'portugalsko': 'pt', 'maroko': 'ma', 'egypt': 'eg',
+  'recko': 'gr', 'kypr': 'cy', 'rakousko': 'at', 'nemecko': 'de', 'polsko': 'pl', 'cesko': 'cz', 'ceska-republika': 'cz',
+  'slovensko': 'sk', 'bulharsko': 'bg', 'chorvatsko': 'hr', 'francie': 'fr', 'skotsko': 'gb-sct', 'anglie': 'gb-eng',
+  'irsko': 'ie', 'velka-britanie': 'gb', 'mauricius': 'mu', 'jar': 'za', 'jihoafricka-republika': 'za',
+  'dominikanska-republika': 'do', 'mexiko': 'mx', 'usa': 'us', 'spojene-arabske-emiraty': 'ae', 'sae': 'ae',
+  'vietnam': 'vn', 'indonesie': 'id', 'bali': 'id', 'malajsie': 'my', 'kapverdy': 'cv', 'slovinsko': 'si', 'madarsko': 'hu',
+  'tunisko': 'tn', 'katar': 'qa', 'omán': 'om', 'oman': 'om', 'japonsko': 'jp', 'kanarske-ostrovy': 'es', 'mallorca': 'es',
+};
+const FLAG_SRC = path.join(ROOT, 'node_modules', 'flag-icons', 'flags', '4x3');
+const FLAG_OUT = path.join(ROOT, 'public', 'flags');
+function flagOf(country) {
+  if (!country) return null;
+  const code = FLAG_CODES[slugify(country)];
+  if (!code) { warn(`Vlajka: neznám kód země „${country}“ (doplň do FLAG_CODES ve scripts/build-data.mjs).`); return null; }
+  const src = path.join(FLAG_SRC, `${code}.svg`);
+  if (!fs.existsSync(src)) return null;
+  fs.mkdirSync(FLAG_OUT, { recursive: true });
+  fs.copyFileSync(src, path.join(FLAG_OUT, `${code}.svg`));
+  return `/flags/${code}.svg`;
 }
 
 // ---------- MAIN ----------
@@ -241,6 +264,8 @@ if (fs.existsSync(popisyFile)) {
     if (cur) popisy.get(cur).push(line);
   }
 }
+const mistaFile = path.join(DATA, 'mista.json');
+const mista = fs.existsSync(mistaFile) ? JSON.parse(fs.readFileSync(mistaFile, 'utf8')) : {};
 const byName = new Map();
 for (const p of places) {
   const key = `${p.type}:${p.name.toLowerCase()}`;
@@ -248,6 +273,10 @@ for (const p of places) {
   if (!p.popis && popisy.has(p.name.toLowerCase())) p.popis = popisy.get(p.name.toLowerCase()).join('\n').trim();
   if (!p.popis) warn(`Popis: chybí popis pro ${p.name} (doplň do data/popisy.md nebo sloupce POPIS).`);
   p.photos = await processPhotos(p);
+  p.flag = flagOf(p.country);
+  const m = mista[p.name];
+  if (m) { p.lat = m.lat; p.lon = m.lon; p.mapQ = m.q; }
+  else warn(`Místo: chybí souřadnice pro ${p.name} (doplň do data/mista.json kvůli počasí a mapě).`);
   byName.set(key, p);
 }
 await makeLogo();
@@ -295,9 +324,34 @@ for (const z of zajezdy) slugCount[z.slug] = (slugCount[z.slug] || 0) + 1;
 for (const z of zajezdy) if (slugCount[z.slug] > 1) z.slug += '-' + z.od.slice(8, 10);
 
 // země
-const countries = [...new Set(zajezdy.map((z) => z.country))].map((name) => ({ name, slug: slugify(name) }));
+const countries = [...new Set(zajezdy.map((z) => z.country))].map((name) => ({ name, slug: slugify(name), flag: flagOf(name) }));
+for (const z of zajezdy) z.flag = flagOf(z.country);
+for (const p of places) if (!p.flag) p.flag = flagOf(p.country);
 
-const site = { today, generated: new Date().toISOString(), zajezdy, places, destinace, countries, warnings };
+// slider na úvodní stránce: _aaa/slider/*.jpg (abecedně); když chybí, použijí se hlavní fotky hřišť
+const slider = [];
+{
+  const dir = path.join(FOTO_SRC, 'slider');
+  const out = path.join(FOTO_OUT, 'slider');
+  if (fs.existsSync(dir)) {
+    fs.mkdirSync(out, { recursive: true });
+    const files = fs.readdirSync(dir).filter((f) => IMG_RE.test(f)).sort();
+    for (const [i, f] of files.entries()) {
+      const base = String(i + 1).padStart(2, '0');
+      await sharp(path.join(dir, f)).resize({ width: 2000, withoutEnlargement: true }).webp({ quality: 78 }).toFile(path.join(out, `${base}.webp`));
+      await sharp(path.join(dir, f)).resize({ width: 900 }).webp({ quality: 72 }).toFile(path.join(out, `${base}-s.webp`));
+      slider.push({ src: `/foto/slider/${base}.webp`, thumb: `/foto/slider/${base}-s.webp` });
+    }
+  }
+}
+if (!slider.length) {
+  // jedna hlavní fotka hřiště z každé destinace, kam se jede, a pak další do počtu 4
+  const used = new Set();
+  const golfOf = (z) => z.golfSlugs.map((s) => places.find((p) => p.type === 'golf' && p.slug === s)).filter((p) => p?.photos.length);
+  for (const z of zajezdy) { const g = golfOf(z).find((p) => !used.has(p.slug)); if (g && slider.length < 4) { used.add(g.slug); slider.push(g.photos[0]); } }
+}
+
+const site = { today, slider, generated: new Date().toISOString(), zajezdy, places, destinace, countries, warnings };
 fs.mkdirSync(path.dirname(OUT_JSON), { recursive: true });
 fs.writeFileSync(OUT_JSON, JSON.stringify(site, null, 2));
 

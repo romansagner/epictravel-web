@@ -1,0 +1,35 @@
+---
+// Počasí (Open-Meteo, načítá se v prohlížeči) a Google mapa u hřiště nebo hotelu
+import type { Place } from '../lib/data';
+interface Props { p: Place }
+const { p } = Astro.props as { p: Place & { lat?: number; lon?: number; mapQ?: string } };
+const q = p.mapQ || `${p.name} ${p.country || ''}`;
+const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=13&output=embed&hl=cs`;
+---
+<div class="place-extra">
+  {p.lat && p.lon ? <div class="weather" data-weather data-lat={p.lat} data-lon={p.lon}>
+    <h3>Počasí v resortu</h3>
+    <div class="muted" style="font-size:.9rem">aktuálně a na 7 dní</div>
+    <div class="now"><span data-now>–</span></div>
+    <ul data-days></ul>
+    <div class="muted" style="font-size:.8rem;margin-top:8px">Zdroj: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>
+  </div> : <div></div>}
+  <div class="map-embed">
+    <iframe src={mapSrc} loading="lazy" referrerpolicy="no-referrer-when-downgrade" title={`Mapa: ${p.name}`} allowfullscreen></iframe>
+  </div>
+</div>
+<script>
+  const ICON = (c: number) => c === 0 ? '☀️' : c <= 2 ? '🌤️' : c === 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 57 ? '🌦️' : c <= 67 ? '🌧️' : c <= 77 ? '🌨️' : c <= 82 ? '🌦️' : c <= 86 ? '🌨️' : '⛈️';
+  document.querySelectorAll<HTMLElement>('[data-weather]').forEach(async (el) => {
+    const { lat, lon } = el.dataset;
+    try {
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7`);
+      const d = await r.json();
+      el.querySelector('[data-now]')!.innerHTML = `${ICON(d.current.weather_code)} ${Math.round(d.current.temperature_2m)} °C <small>vítr ${Math.round(d.current.wind_speed_10m)} km/h</small>`;
+      el.querySelector('[data-days]')!.innerHTML = d.daily.time.map((t: string, i: number) => {
+        const day = new Date(t + 'T12:00:00').toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' });
+        return `<li><span>${day}</span><span>${ICON(d.daily.weather_code[i])}</span><span>${Math.round(d.daily.temperature_2m_min[i])}° / <strong>${Math.round(d.daily.temperature_2m_max[i])}°</strong></span></li>`;
+      }).join('');
+    } catch { el.querySelector('[data-now]')!.innerHTML = '<small>Počasí se teď nepodařilo načíst.</small>'; }
+  });
+</script>

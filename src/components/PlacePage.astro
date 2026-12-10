@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Gallery from './Gallery.astro';
 import TripCard from './TripCard.astro';
+import PlaceExtra from './PlaceExtra.astro';
 import { tripsWithPlace, archiv, type Place } from '../lib/data';
 interface Props { p: Place }
 const { p } = Astro.props;
@@ -12,8 +13,8 @@ const isHotel = p.type === 'hotel';
 <Base title={p.name} description={`${isHotel ? 'Hotel' : 'Golfové hřiště'} ${p.name}, ${p.country}. Golfové zájezdy Epic Travel.`} image={p.photos[0]?.src}>
   <div class="wrap">
     <div class="detail-head">
-      <p><a href={isHotel ? '/zajezdy/' : '/hriste/'}>← {isHotel ? 'Zájezdy' : 'Všechna hřiště'}</a></p>
-      <div class="eyebrow">{isHotel ? 'Hotel' : 'Golfové hřiště'} · {p.country}</div>
+      <p><a href={isHotel ? '/hotely/' : '/hriste/'}>← {isHotel ? 'Všechny hotely' : 'Všechna hřiště'}</a></p>
+      <div class="eyebrow eyebrow-flag">{p.flag && <img class="flag-sm" src={p.flag} alt="" />}{isHotel ? 'Hotel' : 'Golfové hřiště'} · {p.country}</div>
       <h1>{p.name} {p.stars && <span class="stars" style="font-size:.6em;vertical-align:middle">{'★'.repeat(p.stars)}</span>}</h1>
       <div class="meta">
         {p.jamky && <span>{p.jamky} jamek</span>}
@@ -21,14 +22,14 @@ const isHotel = p.type === 'hotel';
         {p.map && <a href={p.map} target="_blank" rel="noopener">📍 Ukázat na mapě</a>}
       </div>
     </div>
-    <Gallery photos={p.photos} alt={p.name} fallback={p.name} />
+    <Gallery photos={p.photos} alt={p.name} fallback={p.name} logo={p.logo} />
     <div style="padding:40px 0 72px">
       <div style="display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap">
         <div style="max-width:760px;flex:1 1 420px">
           {p.popis ? String(p.popis).split(/\n\s*\n/).map((para) => <p style="font-size:1.1rem">{para}</p>) : <p class="muted">Popis připravujeme.</p>}
         </div>
-        {p.logo && <img src={p.logo} alt={`Logo ${p.name}`} style="max-width:200px;max-height:120px;object-fit:contain" />}
       </div>
+      <PlaceExtra p={p} />
       {trips.length > 0 && <>
         <h2 style="margin-top:40px">{isHotel ? 'Zájezdy s ubytováním v tomto hotelu' : 'Zájezdy, kde se tu hraje'}</h2>
         <div class="grid" style="margin-top:20px">{trips.map((z) => <TripCard z={z} />)}</div>

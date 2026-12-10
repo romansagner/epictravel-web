@@ -25,3 +25,11 @@ npm run build   # výsledný web ve složce dist/
 ```
 
 Hosting: Cloudflare Workers (statické soubory, `wrangler.jsonc`). Build command `npm run build`, deploy command `npx wrangler deploy`.
+
+## Úvodní slider, vlajky, počasí a mapy
+
+- **Slider na úvodní stránce:** obrázky dej do `_aaa/slider/` (JPG/PNG, ideálně na šířku 2:1, aspoň 2000 px). Řadí se podle názvu souboru. Když je složka prázdná, slider použije hlavní fotky hřišť.
+- **Vlajky** se berou automaticky podle názvu země (balíček flag-icons). Novou zemi doplň do `FLAG_CODES` ve `scripts/build-data.mjs`.
+- **Počasí a Google mapa** u hřišť a hotelů: souřadnice a hledaný název jsou v `data/mista.json` (klíč = PLACE z číselníku). Počasí se načítá živě z Open-Meteo.
+- **Název zájezdu** = DESTINACE – NÁZEV ZÁJEZDU (sloupec v listu ZAJEZD).
+- **Program pobytu** na detailu zájezdu spojuje G_PROGRAM a PROGRAM POBYTU.

@@ -79,7 +79,21 @@ export function kol(n: number) {
   if (n < 5) return `${n} kola golfu`;
   return `${n} kol golfu`;
 }
-export const titulZajezdu = (z: Zajezd) => `${z.destinace || z.country}${z.destinace ? ', ' + z.country : ''}`;
+/** „Destinace – Název zájezdu“ (název ze sloupce NÁZEV ZÁJEZDU) */
+export const titulZajezdu = (z: Zajezd) => [z.destinace || z.country, z.nazev].filter(Boolean).join(' – ');
+export const slider = (site.slider || []) as { src: string; thumb: string }[];
+export const flagOfCountry = (name: string | null | undefined) => countries.find((c) => c.name === name)?.flag
+  || places.find((p) => p.country === name)?.flag || null;
+
+/** Program pobytu: řádky s datem dostanou datum zvlášť (tučně) */
+export function programPobytu(z: Zajezd) {
+  const DATE = /^\s*((?:po|út|ut|st|čt|ct|pá|pa|so|ne)\.?\s+)?(\d{1,2}\.\s?\d{1,2}\.(?:\s?\d{4})?)\s*[-–:]\s*/i;
+  const items = [...z.golfProgram, ...z.program].map((l) => {
+    const m = l.match(DATE);
+    return m ? { date: (m[1] || '') + m[2], text: l.slice(m[0].length) } : { date: null, text: l };
+  });
+  return items;
+}
 
 export function stavZajezdu(z: Zajezd): { text: string; tone: 'ok' | 'warn' | 'off' } {
   if (z.probehly) return { text: 'Proběhlo', tone: 'off' };

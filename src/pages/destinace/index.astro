@@ -15,7 +15,7 @@ const items = countries.map((c) => {
       <h1>Destinace</h1>
       <div class="grid" style="margin-top:24px">
         {items.map((c) => <a class="card" href={`/destinace/${c.slug}/`}>
-          <div class="card-media">{c.cover ? <img src={c.cover.thumb} alt={c.name} loading="lazy" /> : <div class="ph">{c.name}</div>}</div>
+          <div class="card-media">{c.cover ? <img src={c.cover.thumb} alt={c.name} loading="lazy" /> : <div class="ph">{c.name}</div>}{c.flag && <span class="flag-badge"><img src={c.flag} alt={`Vlajka: ${c.name}`} /></span>}</div>
           <div class="card-body"><h3>{c.name}</h3><div class="card-meta">{c.dest.join(', ')}</div><div class="card-meta">{c.trips.length ? `${c.trips.length} ${c.trips.length === 1 ? 'zájezd' : c.trips.length < 5 ? 'zájezdy' : 'zájezdů'} v nabídce` : 'jen v archivu'}</div></div>
         </a>)}
       </div>

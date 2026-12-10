@@ -1,13 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import TripCard from '../components/TripCard.astro';
-import { zajezdy, countries, hriste, coverOf, CONTACT } from '../lib/data';
+import { zajezdy, countries, hriste, coverOf, slider, CONTACT } from '../lib/data';
 const next = zajezdy.slice(0, 3);
 const heroPhoto = zajezdy.map(coverOf).find(Boolean) || hriste.find((h) => h.photos.length)?.photos[0];
 ---
 <Base title="Epic Travel">
-  <section class="hero">
-    {heroPhoto && <img class="bg" src={heroPhoto.src} alt="" fetchpriority="high" />}
+  <section class={`hero${slider.length ? ' hero-slider' : ''}`}>
+    {slider.length
+      ? <>{slider.map((s, i) => <img class={`slide${i === 0 ? ' on' : ''}`} src={s.src} alt="" fetchpriority={i === 0 ? 'high' : 'low'} loading={i === 0 ? 'eager' : 'lazy'} />)}
+          {slider.length > 1 && <div class="dots">{slider.map((_, i) => <button class={i === 0 ? 'on' : ''} aria-label={`Snímek ${i + 1}`}></button>)}</div>}</>
+      : heroPhoto && <img class="bg" src={heroPhoto.src} alt="" fetchpriority="high" />}
     <div class="wrap">
       <div class="eyebrow" style="color:var(--lime)">Golfové zájezdy · {countries.map((c) => c.name).join(' · ')}</div>
       <h1>Golf v nejlepších resortech, turnaj a skvělá parta</h1>
@@ -24,7 +27,7 @@ const heroPhoto = zajezdy.map(coverOf).find(Boolean) || hriste.find((h) => h.pho
       <div class="eyebrow">Nejbližší termíny</div>
       <h2>Kam vyrazíme</h2>
       <div class="grid" style="margin-top:24px">{next.map((z) => <TripCard z={z} />)}</div>
-      {zajezdy.length > 3 && <p style="margin-top:28px"><a class="btn btn-ghost" href="/zajezdy/">Všech {zajezdy.length} zájezdů</a></p>}
+      {zajezdy.length > 0 && <p style="margin-top:28px"><a class="btn btn-ghost" href="/zajezdy/">Všechny zájezdy</a></p>}
     </div>
   </section>
 
@@ -54,3 +57,16 @@ const heroPhoto = zajezdy.map(coverOf).find(Boolean) || hriste.find((h) => h.pho
     </div>
   </section>
 </Base>
+<script>
+  const slides = [...document.querySelectorAll<HTMLElement>('.hero-slider .slide')];
+  const dots = [...document.querySelectorAll<HTMLButtonElement>('.hero-slider .dots button')];
+  let cur = 0, timer: number | undefined;
+  const show = (n: number) => {
+    slides[cur]?.classList.remove('on'); dots[cur]?.classList.remove('on');
+    cur = (n + slides.length) % slides.length;
+    slides[cur]?.classList.add('on'); dots[cur]?.classList.add('on');
+  };
+  const start = () => { clearInterval(timer); timer = window.setInterval(() => show(cur + 1), 6000); };
+  dots.forEach((d, i) => d.addEventListener('click', () => { show(i); start(); }));
+  if (slides.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+</script>

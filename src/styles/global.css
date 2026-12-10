@@ -160,3 +160,55 @@ dialog.lightbox button { position: fixed; top: 16px; right: 20px; background: no
 .person { display: flex; gap: 20px; align-items: center; margin-bottom: 28px; }
 .person img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; box-shadow: var(--shadow); flex: none; }
 .fact .v a { white-space: nowrap; }
+
+/* ---- úpravy 12/2026: stejné výšky fotek, loga v kruhu, vlajky ---- */
+.card-media { overflow: visible; min-height: 0; }
+.card-media > img { position: absolute; inset: 0; }
+.card-logo, .flag-badge { position: absolute; right: 16px; bottom: 0; transform: translateY(50%); width: 68px; height: 68px; border-radius: 50%; background: #fff; border: 3px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,.18); display: grid; place-items: center; overflow: hidden; z-index: 2; }
+.card-logo img { width: 78%; height: 78%; object-fit: contain; }
+.flag-badge img { width: 100%; height: 100%; object-fit: cover; }
+.card-body > .eyebrow, .card-body > h3 { padding-right: 76px; }
+.flag-sm { width: 20px; height: 15px; border-radius: 3px; object-fit: cover; vertical-align: -2px; margin-right: 6px; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.eyebrow-flag { display: flex; align-items: center; }
+.flag-title { display: flex; align-items: center; gap: 16px; }
+.flag-title .flag { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,.15); flex: none; }
+.logo-circle { width: 64px; height: 64px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; flex: none; overflow: hidden; }
+.logo-circle img { width: 80% !important; height: 80% !important; object-fit: contain !important; border-radius: 0 !important; background: none !important; }
+.place-item .logo-circle img { flex: none; }
+/* hřiště podle destinací */
+.country-group { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: start; padding: 28px 0; border-top: 1px solid var(--line); }
+.country-group:first-of-type { border-top: 0; }
+.country-head { display: flex; align-items: center; gap: 12px; position: sticky; top: 90px; }
+.country-head img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+.country-head h2 { margin: 0; font-size: 1.4rem; }
+@media (max-width: 720px) { .country-group { grid-template-columns: 1fr; } .country-head { position: static; } }
+/* galerie s logem */
+.gallery-wrap { position: relative; }
+.gallery-logo { position: absolute; left: 18px; top: 18px; width: 110px; height: 110px; z-index: 3; border-radius: 50%; background: #fff; border: 4px solid #fff; box-shadow: 0 6px 20px rgba(0,0,0,.25); display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+.gallery-logo img { width: 80%; height: 80%; object-fit: contain; }
+/* počasí a mapa */
+.place-extra { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 24px; margin-top: 32px; }
+@media (max-width: 860px) { .place-extra { grid-template-columns: 1fr; } }
+.weather { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.weather h3 { margin: 0 0 4px; }
+.weather .now { display: flex; align-items: center; gap: 12px; font-size: 2.4rem; font-weight: 800; color: var(--deep); margin: 8px 0 12px; }
+.weather .now small { font-size: .95rem; font-weight: 500; color: var(--muted, #667); }
+.weather ul { list-style: none; margin: 0; padding: 0; }
+.weather li { display: grid; grid-template-columns: 70px 28px 1fr; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--line); font-size: .95rem; }
+.weather li span:last-child { text-align: right; }
+.map-embed { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); min-height: 340px; }
+.map-embed iframe { width: 100%; height: 100%; min-height: 340px; border: 0; display: block; }
+/* program pobytu */
+.program-list { list-style: none; margin: 0; padding: 0; }
+.program-list li { padding: 10px 0 10px 18px; border-bottom: 1px dashed var(--line); position: relative; }
+.program-list li::before { content: ''; position: absolute; left: 0; top: 18px; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); }
+.program-list li.note-line { font-weight: 700; color: var(--deep); }
+.program-list .pdate { font-weight: 700; color: var(--deep); margin-right: 8px; white-space: nowrap; }
+/* slider */
+.hero-slider .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+.hero-slider .slide.on { opacity: 1; }
+.hero-slider .dots { position: absolute; right: 24px; bottom: 24px; z-index: 2; display: flex; gap: 8px; }
+.hero-slider .dots button { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; background: transparent; cursor: pointer; padding: 0; }
+.hero-slider .dots button.on { background: #fff; }
+.hero-slider { min-height: 620px; }
+.hero-slider::after { background: linear-gradient(90deg, rgba(8,30,29,.72) 0%, rgba(8,30,29,.3) 55%, rgba(8,30,29,.05) 100%), linear-gradient(180deg, rgba(8,30,29,0) 55%, rgba(8,30,29,.45) 100%); }
