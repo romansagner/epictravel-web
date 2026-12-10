@@ -289,6 +289,10 @@ for (const z of zajezdyAll) {
   zajezdy.push(z);
 }
 zajezdy.sort((a, b) => a.od.localeCompare(b.od));
+// dva zájezdy do stejné destinace ve stejném měsíci -> slug s celým datem odjezdu
+const slugCount = {};
+for (const z of zajezdy) slugCount[z.slug] = (slugCount[z.slug] || 0) + 1;
+for (const z of zajezdy) if (slugCount[z.slug] > 1) z.slug += '-' + z.od.slice(8, 10);
 
 // země
 const countries = [...new Set(zajezdy.map((z) => z.country))].map((name) => ({ name, slug: slugify(name) }));

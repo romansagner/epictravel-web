@@ -19,6 +19,14 @@ Plážový resort ze skupiny Lopesan Collection na pobřeží Andamanského moř
 
 Hotel v centru Patongu, asi dvě minuty pěšky od pláže Patong Beach. Má venkovní bazén s barem, spa s thajskými masážemi a restaurace přímo v hotelu. Všechny pokoje mají balkon nebo terasu. Je to dobrá základna pro hřiště v okolí Kathu i pro večerní život na Phuketu.
 
+## Sirene Golf Belek
+
+Pětihvězdičkový all inclusive resort v Beleku s vlastní písečnou pláží. Má 426 pokojů, několik venkovních bazénů, krytý bazén, aquapark a spa s tureckými lázněmi. Největší výhodou pro golfisty je poloha: Antalya Golf Club s hřišti Pasha a PGA Sultan leží jen pár kroků od hotelu.
+
+## Cornelia Diamonds Hotel
+
+Pětihvězdičkový all inclusive resort v Beleku, asi 25 km od letiště v Antalyi. Nabízí soukromou pláž, řadu venkovních i krytých bazénů, aquapark a rozsáhlé spa s hammamem a saunou. Hotelový Cornelia Golf Club je kousek od resortu a mezi hotelem a hřištěm jezdí pravidelný shuttle.
+
 ## Arzaga
 
 Golfový klub u renesančního paláce Palazzo Arzaga z 15. století, mezi Brescií a jezerem Garda. Hlavní 18jamkové hřiště navrhl Jack Nicklaus II, k němu patří 9 jamek od Garyho Playera. Klub byl otevřen v roce 1998 a díky mírnému klimatu se tu hraje celý rok.
@@ -82,3 +90,15 @@ Laguna Golf Phuket leží v resortu Laguna u pláže Bang Tao. Hřiště s 18 ja
 ## Mission Hills
 
 Mission Hills Phuket na severovýchodním pobřeží ostrova, kousek od letiště, navrhl Jack Nicklaus. Hřiště s 18 jamkami a parem 72 bylo otevřeno v roce 2004. Výhled na moře je téměř z každé jamky a několik jamek se hraje přes záliv Andamanského moře.
+
+## Pasha
+
+Parkové hřiště Antalya Golf Club z roku 2002 od European Golf Design a Davida Jonese, par 72. Vede borovým lesem po mírně zvlněných fairwayích a na několika jamkách hraje roli voda, třeba na par 3 přes jezírko na čtyřce. Je přívětivé a dobře se chodí, proto se hodí na rozehrání i pro hráče s vyšším handicapem. Klubovnu a cvičné plochy sdílí s hřištěm PGA Sultan.
+
+## Sultan
+
+PGA Sultan je mistrovské hřiště Antalya Golf Club z roku 2003 od European Golf Design a Davida Jonese, par 71, z nejzadnějších odpališť přes 6 400 metrů. Má úzké fairwaye lemované stromy, rychlé zvlněné greeny a vodu ve hře na 12 jamkách. Patří k nejtěžším hřištím v Beleku a odmění přesnou hru.
+
+## Nobilis
+
+Nobilis je jedno z nejstarších hřišť v Beleku, otevřené v roce 1998 podle návrhu Davea Thomase, par 72. Lesní parkové hřiště vede mezi borovicemi, eukalypty a dalšími stromy, má pěkné výhledy a je snadno pochozí. Díky pestrému charakteru jamek ho hrají rádi hráči všech úrovní.
