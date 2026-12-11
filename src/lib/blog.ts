@@ -4,3 +4,4 @@ export async function clanky() {
   return all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 export const datumClanku = (d: Date) => d.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' });
+export const coverClanku = (a: { data: { cover?: string; slider: string[] } }) => a.data.cover || a.data.slider[0];

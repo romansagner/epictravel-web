@@ -1,21 +1,37 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { render } from 'astro:content';
-import { clanky, datumClanku } from '../../lib/blog';
+import { clanky, datumClanku, coverClanku } from '../../lib/blog';
 export async function getStaticPaths() {
   const list = await clanky();
   return list.map((a) => ({ params: { slug: a.id }, props: { a, others: list.filter((x) => x.id !== a.id).slice(0, 3) } }));
 }
 const { a, others } = Astro.props;
 const { Content } = await render(a);
+const slides = a.data.slider.length ? a.data.slider : a.data.cover ? [a.data.cover] : [];
+const url = new URL(`/blog/${a.id}/`, Astro.site).href;
+const fb = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
 ---
-<Base title={a.data.title} description={a.data.perex || a.data.title} image={a.data.cover}>
+<Base title={a.data.title} description={a.data.perex || a.data.title} image={coverClanku(a)}>
   <article class="wrap article">
-    <p style="margin-top:32px"><a href="/blog/">← Blog</a></p>
-    <div class="eyebrow">{datumClanku(a.data.date)} · {a.data.author}</div>
+    <p style="margin-top:32px"><a href="/blog/">← Všechny články</a></p>
     <h1>{a.data.title}</h1>
-    {a.data.perex && <p class="lead">{a.data.perex}</p>}
-    {a.data.cover && <img class="article-cover" src={a.data.cover} alt="" />}
+    {slides.length > 0 && <div class="article-slider" data-slider>
+      {slides.map((s, i) => <img class={i === 0 ? 'on' : ''} src={s} alt="" loading={i === 0 ? 'eager' : 'lazy'} />)}
+      {slides.length > 1 && <>
+        <button class="prev" aria-label="Předchozí">‹</button><button class="next" aria-label="Další">›</button>
+        <div class="dots">{slides.map((_, i) => <button class={i === 0 ? 'on' : ''} aria-label={`Snímek ${i + 1}`}></button>)}</div>
+      </>}
+    </div>}
+    <div class="article-meta">
+      <span>✍️ {a.data.author}</span>
+      <span>📅 {datumClanku(a.data.date)}</span>
+      <span>👁 <span data-views={a.id} data-start={a.data.views_start}>{a.data.views_start || '–'}</span> zobrazení</span>
+      <a class="fb-share" href={fb} target="_blank" rel="noopener" aria-label="Sdílet na Facebooku">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.5c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.3H7.7V14h2.7v8h3.1z"/></svg>
+        Sdílet
+      </a>
+    </div>
     <div class="prose"><Content /></div>
     <div class="article-cta">
       <strong>Chcete si zahrát?</strong> Podívejte se na <a href="/zajezdy/">naše golfové zájezdy</a> nebo nám <a href="/kontakt/">napište</a>.
@@ -24,14 +40,39 @@ const { Content } = await render(a);
       <h2 style="margin-top:48px">Další články</h2>
       <div class="grid" style="margin:20px 0 64px">
         {others.map((o) => <a class="card" href={`/blog/${o.id}/`}>
-          <div class="card-media">{o.data.cover ? <img src={o.data.cover} alt="" loading="lazy" /> : <div class="ph">Blog</div>}</div>
-          <div class="card-body"><h3>{o.data.title}</h3></div>
+          <div class="card-media">{coverClanku(o) ? <img src={coverClanku(o)} alt="" loading="lazy" /> : <div class="ph">Blog</div>}</div>
+          <div class="card-body"><div class="eyebrow" style="margin:0">{datumClanku(o.data.date)}</div><h3>{o.data.title}</h3></div>
         </a>)}
       </div>
     </>}
   </article>
 </Base>
 <script>
+  // slider
+  document.querySelectorAll<HTMLElement>('[data-slider]').forEach((el) => {
+    const imgs = [...el.querySelectorAll('img')];
+    const dots = [...el.querySelectorAll<HTMLButtonElement>('.dots button')];
+    let cur = 0, t: number | undefined;
+    const show = (n: number) => { imgs[cur].classList.remove('on'); dots[cur]?.classList.remove('on'); cur = (n + imgs.length) % imgs.length; imgs[cur].classList.add('on'); dots[cur]?.classList.add('on'); };
+    const start = () => { clearInterval(t); if (imgs.length > 1) t = window.setInterval(() => show(cur + 1), 5000); };
+    el.querySelector('.prev')?.addEventListener('click', () => { show(cur - 1); start(); });
+    el.querySelector('.next')?.addEventListener('click', () => { show(cur + 1); start(); });
+    dots.forEach((d, i) => d.addEventListener('click', () => { show(i); start(); }));
+    start();
+  });
+  // počítadlo zobrazení (jednou za návštěvu prohlížeče)
+  document.querySelectorAll<HTMLElement>('[data-views]').forEach(async (el) => {
+    const slug = el.dataset.views!, base = Number(el.dataset.start || 0);
+    const key = 'viewed:' + slug;
+    try {
+      const seen = sessionStorage.getItem(key);
+      const r = await fetch(`/api/views/${slug}`, { method: seen ? 'GET' : 'POST' });
+      if (!r.ok) return;
+      const { views } = await r.json();
+      sessionStorage.setItem(key, '1');
+      el.textContent = (base + views).toLocaleString('cs-CZ');
+    } catch {}
+  });
   // klik na obrázek v článku otevře velký náhled
   const dlg = document.createElement('dialog'); dlg.className = 'lightbox'; dlg.innerHTML = '<button aria-label="Zavřít">×</button><img alt="" />';
   document.body.append(dlg); dlg.addEventListener('click', () => dlg.close());

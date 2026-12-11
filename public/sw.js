@@ -1,5 +1,5 @@
 // Service worker Epic Travel: stránky ze sítě (offline z cache), obrázky a styly z cache
-const VERSION = 'et-v1';
+const VERSION = 'et-v2';
 const PAGES = 'pages-' + VERSION;
 const ASSETS = 'assets-' + VERSION;
 const PRECACHE = ['/', '/zajezdy/', '/kontakt/', '/offline/', '/logo.png'];
@@ -13,7 +13,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) return;
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then((res) => {
       const copy = res.clone();
@@ -23,9 +23,13 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (/\.(webp|png|jpg|jpeg|svg|css|js|woff2?)$/i.test(url.pathname)) {
-    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      if (res.ok) { const copy = res.clone(); caches.open(ASSETS).then((c) => c.put(req, copy)); }
-      return res;
-    })));
+    // stale-while-revalidate: hned z cache, na pozadí stáhne novou verzi
+    e.respondWith(caches.match(req).then((hit) => {
+      const net = fetch(req).then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(ASSETS).then((c) => c.put(req, copy)); }
+        return res;
+      }).catch(() => hit);
+      return hit || net;
+    }));
   }
 });

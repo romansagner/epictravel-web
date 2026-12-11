@@ -247,3 +247,13 @@ dialog.lightbox button { position: fixed; top: 16px; right: 20px; background: no
 .prose table { border-collapse: collapse; width: 100%; } .prose td, .prose th { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; }
 .article-cta { clear: both; margin-top: 40px; padding: 20px 24px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: 12px; }
 @media (max-width: 640px) { .prose img.img-right, .prose img.img-left { float: none; width: 100%; margin: 16px 0; } }
+.article-slider { position: relative; aspect-ratio: 16/7; border-radius: var(--radius); overflow: hidden; background: linear-gradient(135deg, var(--deep), var(--teal)); box-shadow: var(--shadow); margin: 8px 0 0; }
+.article-slider img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s ease; }
+.article-slider img.on { opacity: 1; }
+.article-slider .prev, .article-slider .next { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.85); font-size: 1.8rem; line-height: 1; cursor: pointer; color: var(--deep); z-index: 2; }
+.article-slider .prev { left: 14px; } .article-slider .next { right: 14px; }
+.article-slider .dots { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 8px; z-index: 2; }
+.article-slider .dots button { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; background: transparent; padding: 0; cursor: pointer; }
+.article-slider .dots button.on { background: #fff; }
+.article-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 14px 0; margin-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--deep); font-size: .95rem; }
+.fb-share { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: #1877f2; color: #fff !important; text-decoration: none; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem; }

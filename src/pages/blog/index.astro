@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { clanky, datumClanku } from '../../lib/blog';
+import { clanky, datumClanku, coverClanku } from '../../lib/blog';
 const list = await clanky();
 ---
 <Base title="Blog" description="Články o golfových destinacích, hřištích a turnajích.">
@@ -11,7 +11,7 @@ const list = await clanky();
       {list.length === 0 && <p class="muted">Články připravujeme.</p>}
       <div class="grid" style="margin-top:24px">
         {list.map((a) => <a class="card" href={`/blog/${a.id}/`}>
-          <div class="card-media">{a.data.cover ? <img src={a.data.cover} alt={a.data.title} loading="lazy" /> : <div class="ph">Blog</div>}</div>
+          <div class="card-media">{coverClanku(a) ? <img src={coverClanku(a)} alt={a.data.title} loading="lazy" /> : <div class="ph">Blog</div>}</div>
           <div class="card-body">
             <div class="eyebrow" style="margin:0">{datumClanku(a.data.date)}</div>
             <h3>{a.data.title}</h3>
