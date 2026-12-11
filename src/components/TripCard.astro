@@ -29,6 +29,7 @@ const titul = titulZajezdu(z);
       <span>🏨 {z.hotel} {z.hotelStars && <span class="stars">{'★'.repeat(z.hotelStars)}</span>}</span>
       {z.strava && <span>🍽 {z.strava}</span>}
     </div>}
+    {z.hotelTbd && <div class="card-meta"><span>🏨 Hotel upřesníme</span></div>}
     {z.letak && <div class="card-meta"><span>📄 Podrobnosti v letáku</span></div>}
     <div class="card-price">
       {cena > 0

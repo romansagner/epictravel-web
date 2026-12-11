@@ -102,3 +102,19 @@ PGA Sultan je mistrovské hřiště Antalya Golf Club z roku 2003 od European Go
 ## Nobilis
 
 Nobilis je jedno z nejstarších hřišť v Beleku, otevřené v roce 1998 podle návrhu Davea Thomase, par 72. Lesní parkové hřiště vede mezi borovicemi, eukalypty a dalšími stromy, má pěkné výhledy a je snadno pochozí. Díky pestrému charakteru jamek ho hrají rádi hráči všech úrovní.
+
+## Fairmont St Andrews - Kittocks Course
+
+Kittocks je jedno ze dvou hřišť resortu Fairmont St Andrews, na útesech nad Severním mořem asi 5 km od centra St Andrews. Hřiště vzniklo jako Devlin a po přestavbě dostalo nové jméno. Nejkrásnější jsou jamky vedoucí po hraně útesů s výhledy na moře a pobřeží Fife. Terén je kopcovitý, proto se vyplatí buggy.
+
+## Fairmont St Andrews - Torrance Course
+
+Torrance je druhé hřiště resortu Fairmont St Andrews, pojmenované po Samu Torranceovi, kapitánovi vítězného evropského Ryder Cupu 2002. Po přestavbě má nová odpaliště, několik nových jamek a greenů a bunkry vyskládané tradičním skotským způsobem. Hostilo Scottish Seniors Open a kvalifikaci na The Open. Závěrečné jamky nabízejí nádherné výhledy na moře a na St Andrews.
+
+## Leven Links Golf Club
+
+Ryzí linksové hřiště v Levenu, asi 20 minut jízdy od St Andrews. Golfový spolek tu vznikl už v roce 1820 a místní Leven Golfing Society patří k nejstarším golfovým klubům světa. Hřiště do roku 2005 hostilo kvalifikaci na The Open. Jamky vedou ve třech smyčkách podél zálivu Firth of Forth a závěrečná par 4 s potokem před greenem patří k nejtěžším koncovkám ve Skotsku.
+
+## St. Andrews New Course
+
+New Course v St Andrews Links navrhl Old Tom Morris a otevřen byl v roce 1895, takže „nové“ je jen ve srovnání se slavným Old Course, vedle kterého leží. Je to tradiční links s úzkými fairwayi, kručinkou, hlubokými pot bunkry a zvlněnými greeny, par 71. Mnoho místních ho považuje za férovější test než Old Course a green fee je zhruba poloviční.

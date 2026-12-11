@@ -40,6 +40,8 @@ function cellValue(v) {
 }
 
 const isPlaceholder = (v) => v === null || v === 'xxx';
+// hotel/hřiště ještě není vybraný (TBD, xxx, ?)
+const isTbd = (v) => v !== null && /^(tbd|tba|xxx|\?+|upřesníme)$/i.test(String(v).trim());
 const toNum = (v) => (typeof v === 'number' ? v : v ? Number(String(v).replace(/\s/g, '').replace(',', '.')) || 0 : 0);
 const toISO = (d) => (d instanceof Date ? d.toISOString().slice(0, 10) : null);
 const lines = (v) => (v ? String(v).split('\n').map((s) => s.trim()).filter(Boolean) : []);
@@ -73,7 +75,7 @@ function readCiselnik(ws) {
     }
     const typ = r[placeCols.TYP];
     const name = r[placeCols.PLACE];
-    if (isPlaceholder(typ) || isPlaceholder(name)) continue;
+    if (isPlaceholder(typ) || isPlaceholder(name) || isTbd(name)) continue;
     const get = (k) => (k in placeCols ? r[placeCols[k]] : null);
     places.push({
       type: String(typ).toLowerCase() === 'hotel' ? 'hotel' : 'golf',
@@ -115,7 +117,8 @@ function readZajezdy(ws) {
       od: toISO(od),
       do: toISO(col(r, 'DATUM_DO')),
       noci: toNum(col(r, 'POČET_NOCÍ')) || null,
-      hotel: col(r, 'HOTEL') ? String(col(r, 'HOTEL')).trim() : null,
+      hotel: col(r, 'HOTEL') && !isTbd(col(r, 'HOTEL')) ? String(col(r, 'HOTEL')).trim() : null,
+      hotelTbd: isTbd(col(r, 'HOTEL')),
       hotelStars: toNum(col(r, 'H_STAR')) || null,
       strava: col(r, 'H_CATERING'),
       doprava: col(r, 'DOPRAVA'),

@@ -1,28 +1,148 @@
 {
   "_info": "Souřadnice pro počasí a dotaz pro Google mapu u hotelů a hřišť. Klíč = PLACE z číselníku.",
-  "Titanic Luxury Collection Belek": { "lat": 36.853, "lon": 31.093, "q": "Titanic Luxury Collection Belek" },
-  "Villa Paradiso Suite": { "lat": 45.528, "lon": 10.535, "q": "Villa Paradiso Suite Moniga del Garda" },
-  "Eden Beach Khao Lak resort & Spa": { "lat": 8.586, "lon": 98.229, "q": "Eden Beach Khao Lak Resort and Spa" },
-  "Quality Beach Resorts and Spa Patong": { "lat": 7.894, "lon": 98.300, "q": "Quality Beach Resort and Spa Patong" },
-  "Sirene Golf Belek": { "lat": 36.846, "lon": 31.120, "q": "Sirene Belek Hotel" },
-  "Cornelia Diamonds Hotel": { "lat": 36.857, "lon": 31.032, "q": "Cornelia Diamond Golf Resort Belek" },
-  "Arzaga": { "lat": 45.540, "lon": 10.454, "q": "Palazzo Arzaga Golf Calvagese della Riviera" },
-  "GardaGolf": { "lat": 45.527, "lon": 10.524, "q": "Gardagolf Country Club Soiano del Lago" },
-  "St. Vigilio": { "lat": 45.611, "lon": 10.212, "q": "Golf San Vigilio Concesio" },
-  "Bogliaco": { "lat": 45.647, "lon": 10.607, "q": "Golf Bogliaco Toscolano Maderno" },
-  "Paradiso": { "lat": 45.451, "lon": 10.725, "q": "Golf Paradiso del Garda Peschiera" },
-  "Cullinan": { "lat": 36.856, "lon": 31.073, "q": "Cullinan Links Golf Belek" },
-  "Faldo": { "lat": 36.861, "lon": 31.040, "q": "Cornelia Golf Club Belek" },
-  "Lykia": { "lat": 36.854, "lon": 31.159, "q": "Lykia Links Golf Belek" },
-  "Pasha": { "lat": 36.845, "lon": 31.112, "q": "Antalya Golf Club Pasha Belek" },
-  "Sultan": { "lat": 36.845, "lon": 31.112, "q": "Antalya Golf Club PGA Sultan Belek" },
-  "Nobilis": { "lat": 36.853, "lon": 31.026, "q": "Nobilis Golf Club Belek" },
-  "Aquella": { "lat": 8.540, "lon": 98.250, "q": "Aquella Golf and Country Club" },
-  "Kathatong Golf Resort": { "lat": 8.620, "lon": 98.270, "q": "Katathong Golf Resort and Spa" },
-  "Blue Canyon CC": { "lat": 8.087, "lon": 98.311, "q": "Blue Canyon Country Club Phuket" },
-  "Blue Canyon Lakes": { "lat": 8.087, "lon": 98.311, "q": "Blue Canyon Country Club Phuket" },
-  "Red Mountain": { "lat": 7.921, "lon": 98.330, "q": "Red Mountain Golf Club Phuket" },
-  "Loch Palms": { "lat": 7.913, "lon": 98.329, "q": "Loch Palm Golf Club Phuket" },
-  "Laguna": { "lat": 7.995, "lon": 98.302, "q": "Laguna Golf Phuket" },
-  "Mission Hills": { "lat": 8.060, "lon": 98.394, "q": "Mission Hills Phuket Golf Resort" }
+  "Titanic Luxury Collection Belek": {
+    "lat": 36.853,
+    "lon": 31.093,
+    "q": "Titanic Luxury Collection Belek"
+  },
+  "Villa Paradiso Suite": {
+    "lat": 45.528,
+    "lon": 10.535,
+    "q": "Villa Paradiso Suite Moniga del Garda"
+  },
+  "Eden Beach Khao Lak resort & Spa": {
+    "lat": 8.586,
+    "lon": 98.229,
+    "q": "Eden Beach Khao Lak Resort and Spa"
+  },
+  "Quality Beach Resorts and Spa Patong": {
+    "lat": 7.894,
+    "lon": 98.3,
+    "q": "Quality Beach Resort and Spa Patong"
+  },
+  "Sirene Golf Belek": {
+    "lat": 36.846,
+    "lon": 31.12,
+    "q": "Sirene Belek Hotel"
+  },
+  "Cornelia Diamonds Hotel": {
+    "lat": 36.857,
+    "lon": 31.032,
+    "q": "Cornelia Diamond Golf Resort Belek"
+  },
+  "Arzaga": {
+    "lat": 45.54,
+    "lon": 10.454,
+    "q": "Palazzo Arzaga Golf Calvagese della Riviera"
+  },
+  "GardaGolf": {
+    "lat": 45.527,
+    "lon": 10.524,
+    "q": "Gardagolf Country Club Soiano del Lago"
+  },
+  "St. Vigilio": {
+    "lat": 45.611,
+    "lon": 10.212,
+    "q": "Golf San Vigilio Concesio"
+  },
+  "Bogliaco": {
+    "lat": 45.647,
+    "lon": 10.607,
+    "q": "Golf Bogliaco Toscolano Maderno"
+  },
+  "Paradiso": {
+    "lat": 45.451,
+    "lon": 10.725,
+    "q": "Golf Paradiso del Garda Peschiera"
+  },
+  "Cullinan": {
+    "lat": 36.856,
+    "lon": 31.073,
+    "q": "Cullinan Links Golf Belek"
+  },
+  "Faldo": {
+    "lat": 36.861,
+    "lon": 31.04,
+    "q": "Cornelia Golf Club Belek"
+  },
+  "Lykia": {
+    "lat": 36.854,
+    "lon": 31.159,
+    "q": "Lykia Links Golf Belek"
+  },
+  "Pasha": {
+    "lat": 36.845,
+    "lon": 31.112,
+    "q": "Antalya Golf Club Pasha Belek"
+  },
+  "Sultan": {
+    "lat": 36.845,
+    "lon": 31.112,
+    "q": "Antalya Golf Club PGA Sultan Belek"
+  },
+  "Nobilis": {
+    "lat": 36.853,
+    "lon": 31.026,
+    "q": "Nobilis Golf Club Belek"
+  },
+  "Aquella": {
+    "lat": 8.54,
+    "lon": 98.25,
+    "q": "Aquella Golf and Country Club"
+  },
+  "Kathatong Golf Resort": {
+    "lat": 8.62,
+    "lon": 98.27,
+    "q": "Katathong Golf Resort and Spa"
+  },
+  "Blue Canyon CC": {
+    "lat": 8.087,
+    "lon": 98.311,
+    "q": "Blue Canyon Country Club Phuket"
+  },
+  "Blue Canyon Lakes": {
+    "lat": 8.087,
+    "lon": 98.311,
+    "q": "Blue Canyon Country Club Phuket"
+  },
+  "Red Mountain": {
+    "lat": 7.921,
+    "lon": 98.33,
+    "q": "Red Mountain Golf Club Phuket"
+  },
+  "Loch Palms": {
+    "lat": 7.913,
+    "lon": 98.329,
+    "q": "Loch Palm Golf Club Phuket"
+  },
+  "Laguna": {
+    "lat": 7.995,
+    "lon": 98.302,
+    "q": "Laguna Golf Phuket"
+  },
+  "Mission Hills": {
+    "lat": 8.06,
+    "lon": 98.394,
+    "q": "Mission Hills Phuket Golf Resort"
+  },
+  "Fairmont St Andrews - Kittocks Course": {
+    "lat": 56.316,
+    "lon": -2.735,
+    "q": "Fairmont St Andrews Kittocks Course"
+  },
+  "Fairmont St Andrews - Torrance Course": {
+    "lat": 56.318,
+    "lon": -2.742,
+    "q": "Fairmont St Andrews Torrance Course"
+  },
+  "Leven Links Golf Club": {
+    "lat": 56.197,
+    "lon": -3.009,
+    "q": "Leven Links Golf Course"
+  },
+  "St. Andrews New Course": {
+    "lat": 56.351,
+    "lon": -2.818,
+    "q": "St Andrews Links New Course"
+  }
 }

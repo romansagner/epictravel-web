@@ -26,7 +26,7 @@ const priceRows: [string, number, boolean?][] = [
 const visibleRows = priceRows.filter(([, v]) => v > 0);
 const zajezdLabel = `${nazev}, ${termin(z)}`;
 ---
-<Base title={`${nazev} ${termin(z)}`} description={z.letak ? `Golfový zájezd ${nazev}, ${termin(z)}, ${noci(z.noci)}. Podrobnosti a cena v letáku.` : `Golfový zájezd ${nazev}: ${noci(z.noci)}, ${kol(z.golfPocet)}, hotel ${z.hotel}. Cena od ${czk(c.totDouble || c.double)} za osobu.`} image={z.letak?.src || photos[0]?.src}>
+<Base title={`${nazev} ${termin(z)}`} description={z.letak ? `Golfový zájezd ${nazev}, ${termin(z)}, ${noci(z.noci)}. Podrobnosti a cena v letáku.` : `Golfový zájezd ${nazev}: ${noci(z.noci)}, ${kol(z.golfPocet)}, ${z.hotel ? `hotel ${z.hotel}. ` : ''}Cena od ${czk(c.totDouble || c.double)} za osobu.`} image={z.letak?.src || photos[0]?.src}>
   <div class="wrap">
     <div class="detail-head">
       <p><a href={z.probehly ? '/zajezdy/#archiv' : '/zajezdy/'}>← {z.probehly ? 'Archiv zájezdů' : 'Všechny zájezdy'}</a></p>
@@ -48,7 +48,7 @@ const zajezdLabel = `${nazev}, ${termin(z)}`;
         </section>
       </div> : <div>
         <div class="facts">
-          <div class="fact"><div class="k">Hotel</div><div class="v">{hotel ? <a href={`/hotely/${hotel.slug}/`}>{z.hotel}</a> : z.hotel} {z.hotelStars && <span class="stars">{'★'.repeat(z.hotelStars)}</span>}</div></div>
+          <div class="fact"><div class="k">Hotel</div><div class="v">{hotel ? <a href={`/hotely/${hotel.slug}/`}>{z.hotel}</a> : z.hotel || 'upřesníme'} {z.hotelStars && <span class="stars">{'★'.repeat(z.hotelStars)}</span>}</div></div>
           {z.strava && <div class="fact"><div class="k">Strava</div><div class="v">{z.strava}</div></div>}
           {z.doprava && <div class="fact"><div class="k">Doprava</div><div class="v">{z.doprava}</div></div>}
           <div class="fact"><div class="k">Golf</div><div class="v">{kol(z.golfPocet)}</div></div>
