@@ -7,3 +7,5 @@ src/data/site.json
 .DS_Store
 public/flags/
 public/icons/
+src/data/blog-media.json
+.wrangler/

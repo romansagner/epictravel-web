@@ -5,6 +5,7 @@ perex: Historie, slavní vítězové, legendární hřiště Augusta National, r
 author: Roman Ságner
 views_start: 1630
 slider: []
+folder: "2026.03.20_Masters"
 tags: [turnaje, historie]
 ---
 ## 1. Historie Masters a odkaz Bobbyho Jonese

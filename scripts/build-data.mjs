@@ -438,6 +438,30 @@ if (!slider.length) {
   for (const z of zajezdy) { const g = golfOf(z).find((p) => !used.has(p.slug)); if (g && slider.length < 4) { used.add(g.slug); slider.push(g.photos[0]); } }
 }
 
+// blog: fotky článků v _aaa/blog/<RRRR.MM.DD>_<název>/ -> src/data/blog-media.json (slider a karta článku)
+{
+  const dir = path.join(FOTO_SRC, 'blog');
+  const media = {};
+  if (fs.existsSync(dir)) {
+    for (const folder of fs.readdirSync(dir).filter((f) => fs.statSync(path.join(dir, f)).isDirectory())) {
+      const files = fs.readdirSync(path.join(dir, folder)).filter((f) => IMG_RE.test(f)).sort((a, b) => a.localeCompare(b, 'cs', { numeric: true }));
+      const out = path.join(FOTO_OUT, 'blog', slugify(folder));
+      fs.mkdirSync(out, { recursive: true });
+      const slides = [];
+      for (const [i, f] of files.entries()) {
+        const base = String(i + 1).padStart(2, '0');
+        await sharp(path.join(dir, folder, f)).rotate().resize({ width: 1800, withoutEnlargement: true }).webp({ quality: 80 }).toFile(path.join(out, `${base}.webp`));
+        await sharp(path.join(dir, folder, f)).rotate().resize({ width: 720 }).webp({ quality: 74 }).toFile(path.join(out, `${base}-s.webp`));
+        slides.push({ src: `/foto/blog/${slugify(folder)}/${base}.webp`, thumb: `/foto/blog/${slugify(folder)}/${base}-s.webp` });
+      }
+      const dm = folder.match(/^(\d{4})[.\-_](\d{2})[.\-_](\d{2})/);
+      media[folder] = { date: dm ? `${dm[1]}-${dm[2]}-${dm[3]}` : null, slides };
+    }
+  }
+  fs.mkdirSync(path.dirname(OUT_JSON), { recursive: true });
+  fs.writeFileSync(path.join(path.dirname(OUT_JSON), 'blog-media.json'), JSON.stringify(media, null, 2));
+}
+
 const site = { today, slider, generated: new Date().toISOString(), zajezdy, places, destinace, countries, warnings };
 fs.mkdirSync(path.dirname(OUT_JSON), { recursive: true });
 fs.writeFileSync(OUT_JSON, JSON.stringify(site, null, 2));

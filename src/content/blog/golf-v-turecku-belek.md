@@ -4,13 +4,8 @@ date: 2025-10-15
 perex: Belek na turecké Riviéře je už léta synonymem pro golfovou dovolenou bez kompromisů. Přehled hřišť, ubytování, gastronomie, výletů i dopravy z ČR.
 author: Roman Ságner
 views_start: 1980
-slider:
-  - /foto/destinace/turecko-banner.webp
-  - /foto/golf/tur-cullinan/01.webp
-  - /foto/golf/tur-lykia/01.webp
-  - /foto/golf/tur-pasha/01.webp
-  - /foto/golf/tur-faldo/01.webp
-  - /foto/golf/tur-nobilis/01.webp
+slider: []
+folder: "2025.10.15_Belek"
 tags: [Turecko, destinace]
 ---
 Belek na turecké Riviéře je už léta synonymem pro golfovou dovolenou bez kompromisů. Na pár kilometrech pobřeží tu najdete unikátní koncentraci mistrovských hřišť, špičkové hotely s all-inclusive zázemím, dlouhé písečné pláže a stabilní klima ideální na hru od podzimu do jara. Níže najdete přehledně všechno, co potřebujete pro plánování: obecné info o golfu v Turecku, představení Beleku, výběr hřišť, ubytování, gastronomie, aktivity mimo golf i doprava z ČR. Na konci je přehledná tabulka hřišť.

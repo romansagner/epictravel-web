@@ -257,3 +257,21 @@ dialog.lightbox button { position: fixed; top: 16px; right: 20px; background: no
 .article-slider .dots button.on { background: #fff; }
 .article-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 14px 0; margin-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--deep); font-size: .95rem; }
 .fb-share { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: #1877f2; color: #fff !important; text-decoration: none; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem; }
+/* komentáře */
+.comments { clear: both; margin-top: 48px; }
+.comment-list { list-style: none; padding: 0; margin: 16px 0 24px; }
+.comment-list > li { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; }
+.comment-list > li.muted { background: none; border: 0; padding: 0; }
+.comment-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .95rem; }
+.comment-list p { margin: 6px 0 0; }
+.comment-form { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; display: grid; gap: 12px; }
+.comment-form h3 { margin: 0; }
+.comment-form label { display: grid; gap: 6px; font-weight: 600; }
+.comment-form input, .comment-form textarea { width: 100%; min-width: 0; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.comment-form button { justify-self: start; }
+.comment-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.small { font-size: .85rem; margin: 0; }
+
+/* Blog karty: celý banner bez ořezu */
+.blog-card .card-media{aspect-ratio:8/3;height:auto}
+.blog-card .card-media > img{object-fit:cover;object-position:center}

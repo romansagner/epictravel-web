@@ -5,6 +5,7 @@ perex: Ras Al Khaimah nabízí jedinečnou kombinaci přírodních krás, autent
 author: Roman Ságner
 views_start: 4394
 slider: []
+folder: "2025.02.15_RAK"
 tags: [SAE, destinace]
 ---
 ## Golf v Ras Al Khaimah: dokonalý mix relaxace a luxusu

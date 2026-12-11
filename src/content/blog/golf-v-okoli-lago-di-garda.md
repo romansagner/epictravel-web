@@ -4,13 +4,8 @@ date: 2025-02-20
 perex: Největší italské jezero spojuje golf na světové úrovni s nezapomenutelnou scenérií, skvělou kuchyní a spoustou dalších aktivit.
 author: Roman Ságner
 views_start: 4380
-slider:
-  - /foto/destinace/italie-banner.webp
-  - /foto/golf/it-arzaga/01.webp
-  - /foto/golf/it-gardagolf/01.webp
-  - /foto/golf/it-bogliaco/01.webp
-  - /foto/golf/it-stvigilio/01.webp
-  - /foto/golf/it-paradiso/01.webp
+slider: []
+folder: "2025.02.20_Garda"
 tags: [Itálie, destinace]
 ---
 ## Golf u Lago di Garda: Italská oáza pro milovníky greenů

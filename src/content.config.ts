@@ -12,6 +12,7 @@ const blog = defineCollection({
     cover: z.string().optional(),
     slider: z.array(z.string()).default([]),
     views_start: z.number().default(0),
+    folder: z.string().optional(),
     author: z.string().default('Roman Ságner'),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
