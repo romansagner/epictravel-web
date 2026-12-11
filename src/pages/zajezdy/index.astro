@@ -12,8 +12,8 @@ const years = [...new Set(archiv.map((z) => z.od.slice(0, 4)))];
       <h1>Golfové zájezdy</h1>
       <p class="muted">Ceny jsou za osobu ve dvoulůžkovém pokoji. {archiv.length > 0 && <a href="#archiv">Archiv proběhlých zájezdů ({archiv.length})</a>}</p>
       <div class="filters" role="group" aria-label="Filtr podle země">
-        <button class="chip" aria-pressed="true" data-filter="">Vše</button>
-        {countries.map((c) => <button class="chip" aria-pressed="false" data-filter={c.name}>{c.name}</button>)}
+        <button class="chip" aria-pressed="true" data-filter="">Vše ({zajezdy.length})</button>
+        {countries.map((c) => <button class="chip" aria-pressed="false" data-filter={c.name}>{c.name} ({zajezdy.filter((z) => z.country === c.name).length})</button>)}
       </div>
 
       <h2>Nabídka <span class="muted" style="font-weight:600">({zajezdy.length})</span></h2>
