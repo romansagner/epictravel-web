@@ -332,6 +332,15 @@ for (const z of zajezdyAll) {
     const n = Math.round((new Date(z.do) - new Date(z.od)) / 864e5);
     if (n !== z.noci) warn(`${label}: počet nocí ${z.noci} nesedí s termínem (${n}).`);
   }
+  // „Turnaj na N kol“ musí sedět s počtem kol golfu (GOLF_POCET)
+  if (z.golfPocet && z.turnaj.length) {
+    z.turnaj = z.turnaj.map((t) => t.replace(/turnaj na (\d+) (kol|kola|kolo)\b/i, (m, n) => {
+      if (Number(n) === z.golfPocet) return m;
+      warn(`${label}: text turnaje říká ${n} kol, GOLF_POCET je ${z.golfPocet}. Na webu opraveno, oprav i v Excelu.`);
+      const k = z.golfPocet === 1 ? 'kolo' : z.golfPocet < 5 ? 'kola' : 'kol';
+      return `${m[0] === 'T' ? 'T' : 't'}urnaj na ${z.golfPocet} ${k}`;
+    }));
+  }
   z.uzaverkaProsla = !!(z.uzaverka && z.uzaverka < today);
   if (z.uzaverkaProsla && !z.probehly) warn(`${label}: uzávěrka přihlášek ${z.uzaverka} už proběhla.`);
   const c = z.ceny;
