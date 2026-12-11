@@ -34,3 +34,11 @@ Hosting: Cloudflare Workers (statické soubory, `wrangler.jsonc`). Build command
 - **Název zájezdu** = DESTINACE – NÁZEV ZÁJEZDU (sloupec v listu ZAJEZD).
 - **Program pobytu** na detailu zájezdu spojuje G_PROGRAM a PROGRAM POBYTU.
 - **Destinace:** obrázek na kartě je `_aaa/destinace/<země bez diakritiky>.png|jpg`, obrázek na šířku na detailu `_aaa/destinace/slider/<země>.png|jpg`, popis a statistiky země jsou v `data/destinace.md`.
+
+## Blog
+
+- Články jsou v `src/content/blog/<adresa-clanku>.md` (Markdown s hlavičkou: title, date, perex, cover, author, tags, draft). Obrázky v `public/blog/`.
+- Správa v prohlížeči: **https://epictravel.cz/admin/** (Sveltia CMS, přihlášení GitHub tokenem s právem zápisu do repa). Uložení článku = commit do GitHubu = za pár minut je na webu.
+- Obrázek vpravo/vlevo: do popisku obrázku přidej `|vpravo`, `|vlevo` nebo `|sirka`, např. `![Hřiště Arzaga|vpravo](/blog/arzaga.jpg)`.
+- Galerie: několik obrázků těsně pod sebou (bez prázdného řádku).
+- Položka Blog se v menu ukáže, až bude zveřejněný aspoň jeden článek.

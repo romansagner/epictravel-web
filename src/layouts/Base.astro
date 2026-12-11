@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import { CONTACT } from '../lib/data';
+import { clanky } from '../lib/blog';
+const maBlog = (await clanky()).length > 0;
 interface Props { title: string; description?: string; image?: string; }
 const { title, description = 'Golfové zájezdy s turnaji: Turecko, Itálie, Thajsko a další. Hotel, hřiště, transfery a program na míru.', image } = Astro.props;
 const fullTitle = title === 'Epic Travel' ? 'Epic Travel – golfové zájezdy' : `${title} | Epic Travel`;
@@ -10,6 +12,7 @@ const nav = [
   ['/destinace/', 'Destinace'],
   ['/hriste/', 'Hřiště'],
   ['/hotely/', 'Hotely'],
+  ...(maBlog ? [['/blog/', 'Blog']] : []),
   ['/o-nas/', 'O nás'],
   ['/kontakt/', 'Kontakt'],
 ];

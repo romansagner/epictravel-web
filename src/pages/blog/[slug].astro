@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { clanky, datumClanku } from '../../lib/blog';
+export async function getStaticPaths() {
+  const list = await clanky();
+  return list.map((a) => ({ params: { slug: a.id }, props: { a, others: list.filter((x) => x.id !== a.id).slice(0, 3) } }));
+}
+const { a, others } = Astro.props;
+const { Content } = await render(a);
+---
+<Base title={a.data.title} description={a.data.perex || a.data.title} image={a.data.cover}>
+  <article class="wrap article">
+    <p style="margin-top:32px"><a href="/blog/">← Blog</a></p>
+    <div class="eyebrow">{datumClanku(a.data.date)} · {a.data.author}</div>
+    <h1>{a.data.title}</h1>
+    {a.data.perex && <p class="lead">{a.data.perex}</p>}
+    {a.data.cover && <img class="article-cover" src={a.data.cover} alt="" />}
+    <div class="prose"><Content /></div>
+    <div class="article-cta">
+      <strong>Chcete si zahrát?</strong> Podívejte se na <a href="/zajezdy/">naše golfové zájezdy</a> nebo nám <a href="/kontakt/">napište</a>.
+    </div>
+    {others.length > 0 && <>
+      <h2 style="margin-top:48px">Další články</h2>
+      <div class="grid" style="margin:20px 0 64px">
+        {others.map((o) => <a class="card" href={`/blog/${o.id}/`}>
+          <div class="card-media">{o.data.cover ? <img src={o.data.cover} alt="" loading="lazy" /> : <div class="ph">Blog</div>}</div>
+          <div class="card-body"><h3>{o.data.title}</h3></div>
+        </a>)}
+      </div>
+    </>}
+  </article>
+</Base>
+<script>
+  // klik na obrázek v článku otevře velký náhled
+  const dlg = document.createElement('dialog'); dlg.className = 'lightbox'; dlg.innerHTML = '<button aria-label="Zavřít">×</button><img alt="" />';
+  document.body.append(dlg); dlg.addEventListener('click', () => dlg.close());
+  document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img) => img.addEventListener('click', () => { dlg.querySelector('img')!.src = img.src; dlg.showModal(); }));
+</script>

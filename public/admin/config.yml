@@ -1,0 +1,39 @@
+# Správa blogu (Sveltia CMS). Přihlášení: GitHub účet romansagner (tlačítko „Sign In with Token“).
+backend:
+  name: github
+  repo: romansagner/epictravel-web
+  branch: main
+  commit_messages:
+    create: "Blog: nový článek {{slug}}"
+    update: "Blog: úprava článku {{slug}}"
+    delete: "Blog: smazán článek {{slug}}"
+    uploadMedia: "Blog: obrázek {{path}}"
+    deleteMedia: "Blog: smazán obrázek {{path}}"
+
+locale: cs
+media_folder: public/blog
+public_folder: /blog
+site_url: https://epictravel.cz
+display_url: https://epictravel.cz
+
+collections:
+  - name: blog
+    label: Blog
+    label_singular: Článek
+    folder: src/content/blog
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    sortable_fields: [date, title]
+    summary: "{{title}} ({{date}})"
+    preview_path: "blog/{{slug}}"
+    fields:
+      - { name: title, label: Nadpis, widget: string }
+      - { name: date, label: Datum, widget: datetime, time_format: false, date_format: "D. M. YYYY", format: "YYYY-MM-DD" }
+      - { name: perex, label: Perex (krátký úvod), widget: text, required: false }
+      - { name: cover, label: Úvodní obrázek, widget: image, required: false }
+      - { name: author, label: Autor, widget: string, default: Roman Ságner }
+      - { name: tags, label: Štítky, widget: list, required: false }
+      - { name: draft, label: Koncept (nezveřejňovat), widget: boolean, default: false }
+      - { name: body, label: Text článku, widget: markdown, hint: "Obrázek vpravo: do popisku obrázku přidejte |vpravo (vlevo: |vlevo, přes celou šířku: |sirka). Galerie: vložte několik obrázků těsně za sebe bez prázdného řádku." }
