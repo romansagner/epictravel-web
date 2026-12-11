@@ -370,11 +370,21 @@ for (const z of zajezdy) z.flag = flagOf(z.country);
     if (!t) warn(`Destinace: chybí popis pro ${c.name} (doplň do data/destinace.md).`);
     const file = fs.existsSync(dir) ? fs.readdirSync(dir).find((x) => IMG_RE.test(x) && slugify(path.parse(x).name) === c.slug) : null;
     c.cover = null;
+    c.banner = null;
     if (!file) { warn(`Destinace: chybí obrázek _aaa/destinace/${c.slug}.jpg`); continue; }
     fs.mkdirSync(out, { recursive: true });
     await sharp(path.join(dir, file)).resize({ width: 1800, withoutEnlargement: true }).webp({ quality: 80 }).toFile(path.join(out, `${c.slug}.webp`));
     await sharp(path.join(dir, file)).resize({ width: 720 }).webp({ quality: 74 }).toFile(path.join(out, `${c.slug}-s.webp`));
     c.cover = { id: 'dest-' + c.slug, src: `/foto/destinace/${c.slug}.webp`, thumb: `/foto/destinace/${c.slug}-s.webp`, w: 1800, h: 1200 };
+    // obrázek na šířku pro detail destinace: _aaa/destinace/slider/<slug>.*
+    const sdir = path.join(dir, 'slider');
+    const sfile = fs.existsSync(sdir) ? fs.readdirSync(sdir).find((x) => IMG_RE.test(x) && slugify(path.parse(x).name) === c.slug) : null;
+    if (sfile) {
+      const o = path.join(out, `${c.slug}-banner.webp`);
+      await sharp(path.join(sdir, sfile)).resize({ width: 2000, withoutEnlargement: true }).webp({ quality: 80 }).toFile(o);
+      const m = await sharp(o).metadata();
+      c.banner = { src: `/foto/destinace/${c.slug}-banner.webp`, w: m.width, h: m.height };
+    }
   }
 }
 for (const p of places) if (!p.flag) p.flag = flagOf(p.country);
