@@ -226,6 +226,20 @@ async function makeLogo() {
   const round = await sharp(square).ensureAlpha().composite([{ input: maskPng, blend: 'dest-in' }]).png().toBuffer();
   await sharp(round).resize(320).png().toFile(out);
   await sharp(out).resize(64).png().toFile(path.join(ROOT, 'public', 'favicon.png'));
+  // ikony mobilní aplikace (PWA): kruhové logo na bílém čtverci
+  const icons = path.join(ROOT, 'public', 'icons');
+  fs.mkdirSync(icons, { recursive: true });
+  const big = await sharp(round).resize(1024).png().toBuffer();
+  const iconOn = async (size, scale, file) => {
+    const inner = Math.round(size * scale);
+    const logo = await sharp(big).resize(inner).png().toBuffer();
+    await sharp({ create: { width: size, height: size, channels: 4, background: '#ffffff' } })
+      .composite([{ input: logo, gravity: 'center' }]).png().toFile(path.join(icons, file));
+  };
+  await iconOn(192, 0.96, 'icon-192.png');
+  await iconOn(512, 0.96, 'icon-512.png');
+  await iconOn(512, 0.78, 'icon-maskable-512.png');
+  await iconOn(180, 0.92, 'apple-touch-icon.png');
 }
 
 // ---------- VLAJKY ----------

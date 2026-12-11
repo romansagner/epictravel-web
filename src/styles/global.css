@@ -228,3 +228,4 @@ dialog.lightbox button { position: fixed; top: 16px; right: 20px; background: no
 .dest-stats dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--orange); font-weight: 700; }
 .dest-stats dd { margin: 4px 0 0; font-weight: 600; color: var(--deep); }
 .dest-banner-wide { aspect-ratio: auto; height: auto; }
+[hidden] { display: none !important; }

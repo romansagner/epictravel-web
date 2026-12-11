@@ -23,6 +23,13 @@ const ogImage = new URL(image || '/logo.png', Astro.site).href;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0e3b3a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Epic Travel" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="canonical" href={new URL(path, Astro.site).href} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
@@ -56,6 +63,7 @@ const ogImage = new URL(image || '/logo.png', Astro.site).href;
               <li><a href="/destinace/">Destinace</a></li>
               <li><a href="/hriste/">Golfová hřiště</a></li>
               <li><a href="/hotely/">Hotely</a></li>
+              <li><a href="/aplikace/">📱 Aplikace do mobilu</a></li>
             </ul>
           </div>
           <div>
@@ -79,6 +87,20 @@ const ogImage = new URL(image || '/logo.png', Astro.site).href;
         const open = nav!.classList.toggle('open');
         btn.setAttribute('aria-expanded', String(open));
       });
+    </script>
+    <script>
+      if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+      // tlačítko „Nainstalovat“ (Android/Chrome): zobrazí se, jen když prohlížeč instalaci nabízí
+      let deferred: any = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault(); deferred = e;
+        document.querySelectorAll<HTMLElement>('[data-install]').forEach((b) => (b.hidden = false));
+      });
+      document.querySelectorAll<HTMLElement>('[data-install]').forEach((b) => b.addEventListener('click', async () => {
+        if (!deferred) return;
+        deferred.prompt(); await deferred.userChoice; deferred = null;
+        document.querySelectorAll<HTMLElement>('[data-install]').forEach((x) => (x.hidden = true));
+      }));
     </script>
   </body>
 </html>

@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { CONTACT } from '../lib/data';
+---
+<Base title="Jste offline">
+  <section class="section"><div class="wrap">
+    <h1>Jste offline</h1>
+    <p>Tuto stránku teď nejde načíst. Zkontrolujte připojení k internetu a zkuste to znovu.</p>
+    <p>Zavolejte nám: <a href={CONTACT.telefonHref}>{CONTACT.telefon}</a></p>
+  </div></section>
+</Base>
