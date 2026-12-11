@@ -86,7 +86,7 @@ p { margin: 0 0 1em; }
 
 /* filters */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 28px; }
-.chip { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 16px; font-weight: 600; cursor: pointer; font-family: inherit; font-size: .95rem; color: var(--ink); }
+.chip { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 16px; font-weight: 600; cursor: pointer; font-family: inherit; font-size: .95rem; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
 .chip[aria-pressed='true'] { background: var(--deep); color: #fff; border-color: var(--deep); }
 
 /* detail */
@@ -280,3 +280,5 @@ dialog.lightbox button { position: fixed; top: 16px; right: 20px; background: no
   .person { flex-direction: column; align-items: flex-start; }
   .person a, .facts a { overflow-wrap: anywhere; }
 }
+.chip-ico { width: 20px; height: 20px; flex: none; }
+.chip-flag { border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }

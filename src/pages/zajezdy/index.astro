@@ -12,8 +12,8 @@ const years = [...new Set(archiv.map((z) => z.od.slice(0, 4)))];
       <h1>Golfové zájezdy</h1>
       <p class="muted">Ceny jsou za osobu ve dvoulůžkovém pokoji. {archiv.length > 0 && <a href="#archiv">Archiv proběhlých zájezdů ({archiv.length})</a>}</p>
       <div class="filters" role="group" aria-label="Filtr podle země">
-        <button class="chip" aria-pressed="true" data-filter="">Vše ({zajezdy.length})</button>
-        {[...countries].sort((a, b) => a.name.localeCompare(b.name, "cs")).map((c) => <button class="chip" aria-pressed="false" data-filter={c.name}>{c.name} ({zajezdy.filter((z) => z.country === c.name).length})</button>)}
+        <button class="chip" aria-pressed="true" data-filter=""><svg class="chip-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.7 3.9 5.9 3.9 9.5s-1.3 6.8-3.9 9.5c-2.6-2.7-3.9-5.9-3.9-9.5s1.3-6.8 3.9-9.5z"/></svg>Vše ({zajezdy.length})</button>
+        {[...countries].sort((a, b) => a.name.localeCompare(b.name, "cs")).map((c) => <button class="chip" aria-pressed="false" data-filter={c.name}>{c.flag && <img class="chip-ico chip-flag" src={c.flag} alt="" width="20" height="20" />}{c.name} ({zajezdy.filter((z) => z.country === c.name).length})</button>)}
       </div>
 
       <h2>Nabídka <span class="muted" style="font-weight:600">({zajezdy.length})</span></h2>
