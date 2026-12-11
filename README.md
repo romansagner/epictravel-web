@@ -33,3 +33,4 @@ Hosting: Cloudflare Workers (statické soubory, `wrangler.jsonc`). Build command
 - **Počasí a Google mapa** u hřišť a hotelů: souřadnice a hledaný název jsou v `data/mista.json` (klíč = PLACE z číselníku). Počasí se načítá živě z Open-Meteo.
 - **Název zájezdu** = DESTINACE – NÁZEV ZÁJEZDU (sloupec v listu ZAJEZD).
 - **Program pobytu** na detailu zájezdu spojuje G_PROGRAM a PROGRAM POBYTU.
+- **Destinace:** ilustrační obrázek je `_aaa/destinace/<země bez diakritiky>.png|jpg`, popis a statistiky země jsou v `data/destinace.md`.

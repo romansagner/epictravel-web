@@ -216,3 +216,14 @@ dialog.lightbox button { position: fixed; top: 16px; right: 20px; background: no
 .letak { margin: 8px 0 0; }
 .letak > a { display: block; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: #fff; }
 .letak img { width: 100%; height: auto; display: block; }
+/* detail destinace */
+.dest-banner { width: 100%; aspect-ratio: 21/8; object-fit: cover; border-radius: var(--radius); margin: 20px 0 8px; box-shadow: var(--shadow); }
+.dest-intro { display: grid; grid-template-columns: 1.6fr 1fr; gap: 32px; margin: 24px 0 16px; align-items: start; }
+@media (max-width: 860px) { .dest-intro { grid-template-columns: 1fr; } }
+.dest-text p { font-size: 1.1rem; }
+.dest-text p:first-child { margin-top: 0; }
+.dest-stats { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 20px; }
+.dest-stats > div { padding: 12px 0; border-top: 1px dashed var(--line); }
+.dest-stats > div:first-child { border-top: 0; }
+.dest-stats dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--orange); font-weight: 700; }
+.dest-stats dd { margin: 4px 0 0; font-weight: 600; color: var(--deep); }

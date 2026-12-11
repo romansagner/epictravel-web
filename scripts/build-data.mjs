@@ -344,6 +344,39 @@ for (const z of zajezdy) if (slugCount[z.slug] > 1) z.slug += '-' + z.od.slice(8
 // země
 const countries = [...new Set(zajezdy.map((z) => z.country))].map((name) => ({ name, slug: slugify(name), flag: flagOf(name) }));
 for (const z of zajezdy) z.flag = flagOf(z.country);
+
+// destinace: ilustrační obrázek _aaa/destinace/<slug>.* a popis + statistiky z data/destinace.md
+{
+  const texts = new Map();
+  const f = path.join(DATA, 'destinace.md');
+  if (fs.existsSync(f)) {
+    let cur = null;
+    for (const line of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
+      const m = line.match(/^##\s+(.+?)\s*$/);
+      if (m) { cur = { para: [], stats: [] }; texts.set(slugify(m[1]), cur); continue; }
+      if (!cur) continue;
+      const st = line.match(/^-\s+([^:]+):\s*(.+)$/);
+      if (st) cur.stats.push({ k: st[1].trim(), v: st[2].trim() });
+      else if (line.trim()) { if (cur.lastBlank || !cur.para.length) cur.para.push(line.trim()); else cur.para[cur.para.length - 1] += ' ' + line.trim(); cur.lastBlank = false; }
+      else cur.lastBlank = true;
+    }
+  }
+  const dir = path.join(FOTO_SRC, 'destinace');
+  const out = path.join(FOTO_OUT, 'destinace');
+  for (const c of countries) {
+    const t = texts.get(c.slug);
+    c.popis = t?.para || [];
+    c.stats = t?.stats || [];
+    if (!t) warn(`Destinace: chybí popis pro ${c.name} (doplň do data/destinace.md).`);
+    const file = fs.existsSync(dir) ? fs.readdirSync(dir).find((x) => IMG_RE.test(x) && slugify(path.parse(x).name) === c.slug) : null;
+    c.cover = null;
+    if (!file) { warn(`Destinace: chybí obrázek _aaa/destinace/${c.slug}.jpg`); continue; }
+    fs.mkdirSync(out, { recursive: true });
+    await sharp(path.join(dir, file)).resize({ width: 1800, withoutEnlargement: true }).webp({ quality: 80 }).toFile(path.join(out, `${c.slug}.webp`));
+    await sharp(path.join(dir, file)).resize({ width: 720 }).webp({ quality: 74 }).toFile(path.join(out, `${c.slug}-s.webp`));
+    c.cover = { id: 'dest-' + c.slug, src: `/foto/destinace/${c.slug}.webp`, thumb: `/foto/destinace/${c.slug}-s.webp`, w: 1800, h: 1200 };
+  }
+}
 for (const p of places) if (!p.flag) p.flag = flagOf(p.country);
 
 // slider na úvodní stránce: _aaa/slider/*.jpg (abecedně); když chybí, použijí se hlavní fotky hřišť

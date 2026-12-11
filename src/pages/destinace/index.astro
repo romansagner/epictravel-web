@@ -4,7 +4,7 @@ import { countries, zajezdy, vsechnyZajezdy, coverOf, hriste } from '../../lib/d
 const items = countries.map((c) => {
   const trips = zajezdy.filter((z) => z.country === c.name);
   const all = vsechnyZajezdy.filter((z) => z.country === c.name);
-  const cover = all.map(coverOf).find(Boolean) || hriste.find((h) => h.country === c.name && h.photos.length)?.photos[0];
+  const cover = (c as any).cover || all.map(coverOf).find(Boolean) || hriste.find((h) => h.country === c.name && h.photos.length)?.photos[0];
   return { ...c, trips, cover, dest: [...new Set(all.map((t) => t.destinace).filter(Boolean))] };
 });
 ---

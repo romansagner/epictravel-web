@@ -5,7 +5,7 @@ import { countries, zajezdy, archiv, hriste, hotely } from '../../lib/data';
 export function getStaticPaths() {
   return countries.map((c) => ({ params: { slug: c.slug }, props: { c } }));
 }
-const { c } = Astro.props as { c: { name: string; slug: string; flag: string | null } };
+const { c } = Astro.props as { c: { name: string; slug: string; flag: string | null; popis?: string[]; stats?: { k: string; v: string }[]; cover?: { src: string } | null } };
 const trips = zajezdy.filter((z) => z.country === c.name);
 const past = archiv.filter((z) => z.country === c.name);
 const golfs = hriste.filter((h) => h.country === c.name);
@@ -17,6 +17,11 @@ const hotels = hotely.filter((h) => h.country === c.name);
       <p><a href="/destinace/">← Destinace</a></p>
       <div class="eyebrow">Destinace</div>
       <h1 class="flag-title">{c.flag && <img class="flag" src={c.flag} alt={`Vlajka: ${c.name}`} />}<span>Golf {c.name}</span></h1>
+      {c.cover && <img class="dest-banner" src={c.cover.src} alt={`${c.name} – ilustrační obrázek`} />}
+      {(c.popis?.length || c.stats?.length) ? <div class="dest-intro">
+        <div class="dest-text">{c.popis?.map((p) => <p>{p}</p>)}</div>
+        {c.stats && c.stats.length > 0 && <dl class="dest-stats">{c.stats.map((s) => <div><dt>{s.k}</dt><dd>{s.v}</dd></div>)}</dl>}
+      </div> : null}
       <h2 style="margin-top:32px">Zájezdy</h2>
       {trips.length ? <div class="grid">{trips.map((z) => <TripCard z={z} />)}</div> : <p class="muted">Aktuálně tu nemáme vypsaný termín. <a href="/kontakt/">Napište nám</a>.</p>}
       {past.length > 0 && <><h2 style="margin-top:48px">Proběhlé zájezdy</h2><div class="grid">{past.map((z) => <TripCard z={z} />)}</div></>}
