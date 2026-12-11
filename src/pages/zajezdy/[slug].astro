@@ -24,6 +24,7 @@ const priceRows: [string, number, boolean?][] = [
   ['Negolfista (doprovod)', c.negolfista],
 ];
 const visibleRows = priceRows.filter(([, v]) => v > 0);
+const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(new URL(`/zajezdy/${z.slug}/`, Astro.site).href)}`;
 const zajezdLabel = `${nazev}, ${termin(z)}`;
 ---
 <Base title={`${nazev} ${termin(z)}`} description={z.letak ? `Golfový zájezd ${nazev}, ${termin(z)}, ${noci(z.noci)}. Podrobnosti a cena v letáku.` : `Golfový zájezd ${nazev}: ${noci(z.noci)}, ${kol(z.golfPocet)}, ${z.hotel ? `hotel ${z.hotel}. ` : ''}Cena od ${czk(c.totDouble || c.double)} za osobu.`} image={z.letak?.src || photos[0]?.src}>
@@ -34,8 +35,12 @@ const zajezdLabel = `${nazev}, ${termin(z)}`;
       <div class="eyebrow">{z.country}{z.turnaj.length > 0 && ' · zájezd s turnajem'}</div>
       <h1 class="flag-title">{z.flag && <img class="flag" src={z.flag} alt={`Vlajka: ${z.country}`} />}<span>{nazev}</span></h1>
       <div class="meta">
-        <span>📅 {termin(z)}</span><span>🌙 {noci(z.noci)}</span>{z.golfPocet > 0 && <span>⛳ {kol(z.golfPocet)}</span>}
+        <span class="termin">📅 <strong>{termin(z)}</strong></span><span>🌙 {noci(z.noci)}</span>{z.golfPocet > 0 && <span>⛳ {kol(z.golfPocet)}</span>}
         <span class={`badge badge-${stav.tone}`}>{stav.text}</span>
+        <a class="fb-share" href={fbUrl} target="_blank" rel="noopener" aria-label="Sdílet na Facebooku">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.5c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.3H7.7V14h2.7v8h3.1z"/></svg>
+          Sdílet
+        </a>
       </div>
     </div>
     {!z.letak && <Gallery photos={photos} alt={nazev} fallback={z.country} />}

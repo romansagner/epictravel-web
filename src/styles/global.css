@@ -282,3 +282,5 @@ dialog.lightbox button { position: fixed; top: 16px; right: 20px; background: no
 }
 .chip-ico { width: 20px; height: 20px; flex: none; }
 .chip-flag { border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.termin strong { color: var(--deep); font-weight: 800; }
+.detail-head .meta { align-items: center; }

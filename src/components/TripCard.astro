@@ -21,7 +21,7 @@ const titul = titulZajezdu(z);
     <div class="eyebrow eyebrow-flag" style="margin:0">{z.flag && <img class="flag-sm" src={z.flag} alt="" />}{z.country}</div>
     <h3>{titul}</h3>
     <div class="card-meta">
-      <span>📅 {termin(z)}</span>
+      <span class="termin">📅 <strong>{termin(z)}</strong></span>
       <span>🌙 {noci(z.noci)}</span>
       {z.golfPocet > 0 && <span>⛳ {kol(z.golfPocet)}</span>}
     </div>
