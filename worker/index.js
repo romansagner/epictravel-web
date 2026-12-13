@@ -2,6 +2,8 @@
 // Data jsou v Durable Object (SQLite), nic se nemusí zakládat v Cloudflare ručně.
 //   GET  /api/views/<slug>            -> {"views": n}
 //   POST /api/views/<slug>            -> +1, {"views": n}
+//   GET  /api/visits                  -> {"visits": n}  (návštěvy celého webu)
+//   POST /api/visits                  -> +1, {"visits": n}
 //   GET  /api/comments/<slug>         -> {"comments": [...]}
 //   POST /api/comments/<slug>         -> přidá komentář (ochrana: honeypot, časová kontrola, limit odkazů, limit na IP)
 //   DELETE /api/comments/<slug>/<id>  -> smaže komentář (hlavička Authorization: Bearer <COMMENTS_TOKEN>)
@@ -51,6 +53,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const stub = () => env.VIEWS.get(env.VIEWS.idFromName('blog'));
+
+    if (/^\/api\/visits\/?$/.test(url.pathname)) {
+      // klíč s podtržítkem nemůže kolidovat se slugem článku
+      if (request.method === 'POST') return json({ visits: await stub().hit('_site') });
+      if (request.method === 'GET') return json({ visits: await stub().get('_site') });
+      return json({ error: 'method' }, 405);
+    }
 
     let m = url.pathname.match(/^\/api\/views\/([a-z0-9-]{1,120})\/?$/);
     if (m) {

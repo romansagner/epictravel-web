@@ -81,8 +81,25 @@ const ogImage = new URL(image || '/logo.png', Astro.site).href;
           </div>
         </div>
         <p class="small">© {new Date().getFullYear()} {CONTACT.firma} · {CONTACT.adresa} · IČO {CONTACT.ico} · DIČ {CONTACT.dic}</p>
+        <p class="small visits" style="margin-top:6px" hidden>Návštěv webu: <strong data-visits></strong></p>
       </div>
     </footer>
+    <script>
+      // počítadlo návštěv webu: +1 jednou za návštěvu (relaci prohlížeče), jinak jen načte stav
+      (async () => {
+        const el = document.querySelector<HTMLElement>('[data-visits]');
+        if (!el) return;
+        try {
+          const seen = sessionStorage.getItem('visited');
+          const r = await fetch('/api/visits', { method: seen ? 'GET' : 'POST' });
+          if (!r.ok) return;
+          const { visits } = await r.json();
+          sessionStorage.setItem('visited', '1');
+          el.textContent = Number(visits).toLocaleString('cs-CZ');
+          el.parentElement!.hidden = false;
+        } catch {}
+      })();
+    </script>
     <script>
       const btn = document.getElementById('menuBtn');
       const nav = document.getElementById('nav');

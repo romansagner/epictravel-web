@@ -1,5 +1,5 @@
 // Service worker Epic Travel: stránky ze sítě (offline z cache), obrázky a styly z cache
-const VERSION = 'et-v2';
+const VERSION = 'et-v3';
 const PAGES = 'pages-' + VERSION;
 const ASSETS = 'assets-' + VERSION;
 const PRECACHE = ['/', '/zajezdy/', '/kontakt/', '/offline/', '/logo.png'];
