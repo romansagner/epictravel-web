@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { hotely, tripsWithPlace, archiv } from '../../lib/data';
-const byCountry = [...new Set(hotely.map((h) => h.country))].map((c) => ({ c, flag: hotely.find((h) => h.country === c)?.flag, list: hotely.filter((h) => h.country === c) }));
+const byCountry = [...new Set(hotely.map((h) => h.country))].sort((a, b) => String(a).localeCompare(String(b), "cs")).map((c) => ({ c, flag: hotely.find((h) => h.country === c)?.flag, list: hotely.filter((h) => h.country === c) }));
 const pocet = (n: number) => `${n} ${n === 1 ? 'zájezd' : n < 5 ? 'zájezdy' : 'zájezdů'}`;
 ---
 <Base title="Hotely" description="Hotely a resorty, kde bydlíme na golfových zájezdech Epic Travel.">

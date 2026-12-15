@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { hriste, tripsWithPlace } from '../../lib/data';
-const byCountry = [...new Set(hriste.map((h) => h.country))].map((c) => ({ c, flag: hriste.find((h) => h.country === c)?.flag, list: hriste.filter((h) => h.country === c) }));
+const byCountry = [...new Set(hriste.map((h) => h.country))].sort((a, b) => String(a).localeCompare(String(b), "cs")).map((c) => ({ c, flag: hriste.find((h) => h.country === c)?.flag, list: hriste.filter((h) => h.country === c) }));
 ---
 <Base title="Golfová hřiště" description="Golfová hřiště, na kterých hrajeme na zájezdech Epic Travel.">
   <section class="section">
