@@ -63,3 +63,16 @@ Mezi nejslavnější hřiště patří Royal Portrush, kde se hrál The Open v l
 - Měna: euro (EUR), v Severním Irsku britská libra (GBP)
 - Golfová centra: severní pobřeží (Portrush), County Down, jihozápad (Kerry, Clare)
 - Nejznámější golfisté: Rory McIlroy, Shane Lowry, Pádraig Harrington, Graeme McDowell, Darren Clarke
+
+## Rakousko
+
+Rakousko je pro golfisty z Česka nejbližší golfová destinace v zahraničí. Bez letadla, autem za pár hodin, a přitom s hřišti, která patří ke špičce střední Evropy. V okolí Vídně leží klubů celá řada, včetně hřišť, kde se hrál turnaj evropské tour Austrian Open, a v Alpách se hraje mezi horami s nádhernými výhledy.
+
+Mezi nejznámější golfové oblasti patří okolí Vídně, Waldviertel u českých hranic, Kitzbühel, Salcbursko a Korutany s jezery. Sezona trvá zhruba od dubna do října a ideální je pozdní jaro a začátek podzimu.
+
+- Hlavní město: Vídeň
+- Obyvatelé: přibližně 9 milionů
+- Měna: euro (EUR)
+- Golfová centra: okolí Vídně, Waldviertel, Kitzbühel, Salcbursko, Korutany
+- Nejznámější golfisté: Bernd Wiesberger, Sepp Straka, Markus Brier
+

@@ -118,3 +118,23 @@ Ryzí linksové hřiště v Levenu, asi 20 minut jízdy od St Andrews. Golfový 
 ## St. Andrews New Course
 
 New Course v St Andrews Links navrhl Old Tom Morris a otevřen byl v roce 1895, takže „nové“ je jen ve srovnání se slavným Old Course, vedle kterého leží. Je to tradiční links s úzkými fairwayi, kručinkou, hlubokými pot bunkry a zvlněnými greeny, par 71. Mnoho místních ho považuje za férovější test než Old Course a green fee je zhruba poloviční.
+
+## Diamond Country Club
+
+Golfový areál v Atzenbruggu, asi půl hodiny jízdy západně od Vídně. Hlavní 18jamkové hřiště Diamond Course s jezery, vlnitými fairwayi a rychlými greeny hostilo v letech 2012 až 2018 turnaj evropské tour Austrian Open. K areálu patří i kratší 9jamkové hřiště, velký tréninkový areál a klubovna s restaurací.
+
+## Fontana
+
+Prestižní klub v Oberwaltersdorfu jižně od Vídně. Hřiště se táhne kolem velkého jezera s písečnou pláží, voda je ve hře na mnoha jamkách a areál působí upraveně jako park. Fontana opakovaně hostila turnaj evropské tour Austrian Open a patří k nejznámějším hřištím v Rakousku.
+
+## TopGolf Vídeň
+
+Zábavní golfový areál ve Vídni, kde se odpaluje z krytých patrových boxů na terče v cílovém poli. Míčky mají čip, takže skóre se počítá automaticky a na obrazovce v boxu. Hraje se ve skupinách s jídlem a pitím, a tak je to ideální večerní program pro celou partu, golfisty i začátečníky.
+
+## Adamstal
+
+Horské hřiště v Ramsau v Dolním Rakousku, v podhůří Alp asi hodinu jízdy od Vídně. Hlavní 18jamkové hřiště Franz Wittmann vede údolím mezi lesy a skalami, s potoky a velkými převýšeními. Pravidelně se objevuje mezi nejlepšími hřišti v Rakousku a patří k nejkrásnějším ve střední Evropě.
+
+## Haugschlag
+
+Golfresort v Haugschlagu ve Waldviertelu, jen pár kilometrů od českých hranic. Byl prvním 36jamkovým resortem v Rakousku a nabízí dvě 18jamková hřiště, Haugschlag a Haugschlag Royal, mezi lesy a rybníky. Díky blízkosti ho mají oblíbené i čeští golfisté.

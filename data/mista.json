@@ -144,5 +144,30 @@
     "lat": 56.351,
     "lon": -2.818,
     "q": "St Andrews Links New Course"
+  },
+  "Diamond Country Club": {
+    "lat": 48.297,
+    "lon": 15.903,
+    "q": "Diamond Country Club Atzenbrugg"
+  },
+  "Fontana": {
+    "lat": 47.979,
+    "lon": 16.323,
+    "q": "Fontana Golf Club Oberwaltersdorf"
+  },
+  "TopGolf Vídeň": {
+    "lat": 48.21,
+    "lon": 16.37,
+    "q": "Topgolf Wien"
+  },
+  "Adamstal": {
+    "lat": 48.035,
+    "lon": 15.638,
+    "q": "Golfclub Adamstal Ramsau"
+  },
+  "Haugschlag": {
+    "lat": 48.967,
+    "lon": 15.052,
+    "q": "Golfresort Haugschlag"
   }
 }

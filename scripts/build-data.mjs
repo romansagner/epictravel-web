@@ -77,6 +77,7 @@ function readCiselnik(ws) {
     const name = r[placeCols.PLACE];
     if (isPlaceholder(typ) || isPlaceholder(name) || isTbd(name)) continue;
     const get = (k) => (k in placeCols ? r[placeCols[k]] : null);
+    if (isTbd(get('COUNTRY'))) continue; // např. hotel „Různé“ se zemí xxx: není to konkrétní místo
     places.push({
       type: String(typ).toLowerCase() === 'hotel' ? 'hotel' : 'golf',
       name: String(name).trim(),
@@ -117,7 +118,7 @@ function readZajezdy(ws) {
       od: toISO(od),
       do: toISO(col(r, 'DATUM_DO')),
       noci: toNum(col(r, 'POČET_NOCÍ')) || null,
-      hotel: col(r, 'HOTEL') && !isTbd(col(r, 'HOTEL')) ? String(col(r, 'HOTEL')).trim() : null,
+      hotel: col(r, 'HOTEL') && !isTbd(col(r, 'HOTEL')) ? (/^různé$/i.test(String(col(r, 'HOTEL')).trim()) ? 'Různé hotely' : String(col(r, 'HOTEL')).trim()) : null,
       hotelTbd: isTbd(col(r, 'HOTEL')),
       hotelStars: toNum(col(r, 'H_STAR')) || null,
       strava: col(r, 'H_CATERING'),
