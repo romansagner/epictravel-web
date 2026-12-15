@@ -100,7 +100,7 @@ p { margin: 0 0 1em; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; padding-top: 40px; padding-bottom: 72px; align-items: start; }
 @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
 .aside { position: sticky; top: 92px; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
-.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 0 0 32px; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 32px; }
 .fact { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
 .fact .k { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); font-weight: 700; }
 .fact .v { font-weight: 700; margin-top: 2px; }
@@ -159,7 +159,7 @@ dialog.lightbox button { position: fixed; top: 16px; right: 20px; background: no
 
 .person { display: flex; gap: 20px; align-items: center; margin-bottom: 28px; }
 .person img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; box-shadow: var(--shadow); flex: none; }
-.fact .v a { white-space: nowrap; }
+.fact .v a { white-space: normal; }
 
 /* ---- úpravy 12/2026: stejné výšky fotek, loga v kruhu, vlajky ---- */
 .card-media { overflow: visible; min-height: 0; }
@@ -284,3 +284,15 @@ dialog.lightbox button { position: fixed; top: 16px; right: 20px; background: no
 .chip-flag { border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
 .termin strong { color: var(--deep); font-weight: 800; }
 .detail-head .meta { align-items: center; }
+
+/* Info boxy na detailu zájezdu: 3 sloupce, dlouhý text se zalomí */
+.fact .v { overflow-wrap: anywhere; }
+@media (max-width: 560px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Odpočet do odjezdu */
+.countdown { background: var(--deep); color: #fff; border-radius: 12px; padding: 14px 16px 16px; margin: -4px 0 20px; text-align: center; }
+.cd-title { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; opacity: .85; margin-bottom: 8px; }
+.cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cd-grid div { background: rgba(255,255,255,.1); border-radius: 8px; padding: 8px 2px; }
+.cd-grid b { display: block; font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cd-grid span { font-size: .72rem; opacity: .85; }

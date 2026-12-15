@@ -25,6 +25,13 @@ const priceRows: [string, number, boolean?][] = [
 ];
 const visibleRows = priceRows.filter(([, v]) => v > 0);
 const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(new URL(`/zajezdy/${z.slug}/`, Astro.site).href)}`;
+// Start zájezdu: první den v 10:00 pražského času (CET/CEST podle data)
+const pragueOffset = (d: string) => {
+  const off = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Prague', timeZoneName: 'longOffset' })
+    .formatToParts(new Date(`${d}T10:00:00Z`)).find((p) => p.type === 'timeZoneName')?.value || 'GMT+01:00';
+  return off.replace('GMT', '') || '+01:00';
+};
+const startIso = `${z.od}T10:00:00${pragueOffset(z.od)}`;
 const zajezdLabel = `${nazev}, ${termin(z)}`;
 ---
 <Base title={`${nazev} ${termin(z)}`} description={z.letak ? `Golfový zájezd ${nazev}, ${termin(z)}, ${noci(z.noci)}. Podrobnosti a cena v letáku.` : `Golfový zájezd ${nazev}: ${noci(z.noci)}, ${kol(z.golfPocet)}, ${z.hotel ? `hotel ${z.hotel}. ` : ''}Cena od ${czk(c.totDouble || c.double)} za osobu.`} image={z.letak?.src || photos[0]?.src}>
@@ -108,6 +115,15 @@ const zajezdLabel = `${nazev}, ${termin(z)}`;
       </div>}
 
       <aside class="aside" id="poptavka">
+        {!z.probehly && <div class="countdown" data-start={startIso}>
+          <div class="cd-title">Do odjezdu zbývá</div>
+          <div class="cd-grid">
+            <div><b data-cd="d">–</b><span>dní</span></div>
+            <div><b data-cd="h">–</b><span>hodin</span></div>
+            <div><b data-cd="m">–</b><span>minut</span></div>
+            <div><b data-cd="s">–</b><span>sekund</span></div>
+          </div>
+        </div>}
         {z.probehly && <div class="eyebrow">Zájezd proběhl</div>}
         {(c.totDouble || c.double) > 0
           ? <><div class="price" style="font-size:1.8rem">{czk(c.totDouble || c.double)}</div>
@@ -122,3 +138,23 @@ const zajezdLabel = `${nazev}, ${termin(z)}`;
     </div>
   </div>
 </Base>
+<script>
+  const cd = document.querySelector<HTMLElement>('.countdown');
+  if (cd) {
+    const start = new Date(cd.dataset.start!).getTime();
+    const el = (k: string) => cd.querySelector<HTMLElement>(`[data-cd="${k}"]`)!;
+    const lbl = (n: number, a: string, b: string, c: string) => (n === 1 ? a : n >= 2 && n <= 4 ? b : c);
+    const tick = () => {
+      let t = Math.max(0, Math.floor((start - Date.now()) / 1000));
+      if (t === 0) { cd.querySelector('.cd-title')!.textContent = 'Zájezd právě probíhá'; }
+      const d = Math.floor(t / 86400); t %= 86400;
+      const h = Math.floor(t / 3600); t %= 3600;
+      const m = Math.floor(t / 60); const s = t % 60;
+      el('d').textContent = String(d); el('d').nextElementSibling!.textContent = lbl(d, 'den', 'dny', 'dní');
+      el('h').textContent = String(h).padStart(2, '0'); el('h').nextElementSibling!.textContent = lbl(h, 'hodina', 'hodiny', 'hodin');
+      el('m').textContent = String(m).padStart(2, '0'); el('m').nextElementSibling!.textContent = lbl(m, 'minuta', 'minuty', 'minut');
+      el('s').textContent = String(s).padStart(2, '0'); el('s').nextElementSibling!.textContent = lbl(s, 'sekunda', 'sekundy', 'sekund');
+    };
+    tick(); setInterval(tick, 1000);
+  }
+</script>
