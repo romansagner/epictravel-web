@@ -1,0 +1,197 @@
+---
+import Inquiry from './Inquiry.astro';
+import Gallery from './Gallery.astro';
+import { photosOf, hotelOf, golfsOf, czk, termin, noci, kol, datum, titulZajezdu, stavZajezdu, programPobytu, CONTACT, type Zajezd } from '../lib/data';
+
+// Obsah detailu zájezdu. embed = verze pro vložení na cizí web (bez navigace, sdílení a formuláře).
+interface Props { z: Zajezd; embed?: boolean }
+const { z, embed = false } = Astro.props;
+const photos = photosOf(z);
+const hotel = hotelOf(z);
+const golfs = golfsOf(z);
+const stav = stavZajezdu(z);
+const c = z.ceny;
+const nazev = titulZajezdu(z);
+const program = programPobytu(z);
+const priceRows: [string, number, boolean?][] = [
+  ['Pobyt a golf, dvoulůžkový pokoj', c.double],
+  ['Letenka', c.letenka],
+  ['Celkem za osobu, dvoulůžkový pokoj', c.totDouble, true],
+  ['Příplatek za jednolůžkový pokoj', c.singleUpg],
+  ['Celkem za osobu, jednolůžkový pokoj', c.totSingle !== c.totDouble ? c.totSingle : 0, true],
+  ['Negolfista (doprovod)', c.negolfista],
+];
+const visibleRows = priceRows.filter(([, v]) => v > 0);
+const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(new URL(`/zajezdy/${z.slug}/`, Astro.site).href)}`;
+// Start zájezdu: první den v 10:00 pražského času (CET/CEST podle data)
+const pragueOffset = (d: string) => {
+  const off = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Prague', timeZoneName: 'longOffset' })
+    .formatToParts(new Date(`${d}T10:00:00Z`)).find((p) => p.type === 'timeZoneName')?.value || 'GMT+01:00';
+  return off.replace('GMT', '') || '+01:00';
+};
+const startIso = `${z.od}T10:00:00${pragueOffset(z.od)}`;
+const stranka = new URL(`/zajezdy/${z.slug}/`, Astro.site).href;
+const embedSrc = new URL(`/vlozit/${z.slug}/`, Astro.site).href;
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+// Kód pro cizí web: iframe funguje i sám (s posuvníkem), embed.js mu jen přizpůsobí výšku obsahu
+const embedKod = `<iframe src="${embedSrc}" title="${esc(`${nazev} ${termin(z)} | Epic Travel`)}" width="100%" height="900" style="border:0;width:100%" loading="lazy"></iframe>\n<script async src="${new URL('/embed.js', Astro.site).href}"></` + 'script>';
+const zajezdLabel = `${nazev}, ${termin(z)}`;
+---
+  <div class="wrap">
+    <div class="detail-head">
+      {!embed && <p><a href={z.probehly ? '/zajezdy/#archiv' : '/zajezdy/'}>← {z.probehly ? 'Archiv zájezdů' : 'Všechny zájezdy'}</a></p>}
+      {z.probehly && <p class="note">Tento zájezd už proběhl a je v archivu. Podívejte se na <a href="/zajezdy/">aktuální nabídku</a> nebo nám napište o podobný termín.</p>}
+      <div class="eyebrow">{z.country}{z.turnaj.length > 0 && ' · zájezd s turnajem'}</div>
+      <h1 class="flag-title">{z.flag && <img class="flag" src={z.flag} alt={`Vlajka: ${z.country}`} />}<span>{nazev}</span></h1>
+      <div class="meta">
+        <span class="termin">📅 <strong>{termin(z)}</strong></span><span>🌙 {noci(z.noci)}</span>{z.golfPocet > 0 && <span>⛳ {kol(z.golfPocet)}</span>}
+        <span class={`badge badge-${stav.tone}`}>{stav.text}</span>
+        {!embed && <span class="share-group">
+          <button type="button" class="embed-share" data-embed={embedKod} title="Zkopírovat HTML kód zájezdu pro vložení na jiný web">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+            <span>Vložit na web</span>
+          </button>
+          <a class="fb-share" href={fbUrl} target="_blank" rel="noopener" aria-label="Sdílet na Facebooku">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.5c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.3H7.7V14h2.7v8h3.1z"/></svg>
+            Sdílet
+          </a>
+        </span>}
+      </div>
+      {!embed && <div class="embed-info" role="status" aria-live="polite" hidden>
+        <p></p>
+        <textarea readonly rows="4" aria-label="HTML kód pro vložení" set:text={embedKod}></textarea>
+      </div>}
+    </div>
+    {!z.letak && <Gallery photos={photos} alt={nazev} fallback={z.country} lightbox={!embed} />}
+
+    <div class="layout">
+      {z.letak ? <div>
+        <section class="block letak" style="border-top:0;padding-top:0">
+          <a href={z.letak.file} target="_blank" rel="noopener"><img src={z.letak.src} width={z.letak.w} height={z.letak.h} alt={`Leták zájezdu ${nazev}`} /></a>
+          <p class="muted" style="margin-top:12px">Program, ubytování i cena jsou v letáku. <a href={z.letak.file} target="_blank" rel="noopener">Otevřít leták v plné velikosti</a></p>
+        </section>
+      </div> : <div>
+        <div class="facts">
+          <div class="fact"><div class="k">Hotel</div><div class="v">{hotel ? <a href={`/hotely/${hotel.slug}/`}>{z.hotel}</a> : z.hotel || 'upřesníme'} {z.hotelStars && <span class="stars">{'★'.repeat(z.hotelStars)}</span>}</div></div>
+          {z.strava && <div class="fact"><div class="k">Strava</div><div class="v">{z.strava}</div></div>}
+          {z.doprava && <div class="fact"><div class="k">Doprava</div><div class="v">{z.doprava}</div></div>}
+          <div class="fact"><div class="k">Golf</div><div class="v">{kol(z.golfPocet)}</div></div>
+          {z.minUcastniku && <div class="fact"><div class="k">Minimum účastníků</div><div class="v">{z.minUcastniku}</div></div>}
+          {z.uzaverka && !z.probehly && <div class="fact"><div class="k">Uzávěrka přihlášek</div><div class="v">{z.uzaverkaProsla ? 'na dotaz' : datum(z.uzaverka)}</div></div>}
+        </div>
+
+        <section class="block">
+          <h2>Golf</h2>
+          {golfs.length > 0 && <div class="place-list" style="margin-bottom:20px">
+            {golfs.map((g) => <a class="place-item" href={`/hriste/${g.slug}/`}>
+              {g.logo ? <span class="logo-circle"><img src={g.logo} alt={`Logo ${g.name}`} loading="lazy" /></span> : g.photos[0] ? <img src={g.photos[0].thumb} alt="" loading="lazy" /> : <span class="ph"></span>}
+              <span><strong>{g.name}</strong><br /><small class="muted">{g.country}</small></span>
+            </a>)}
+          </div>}
+        </section>
+
+        {program.length > 0 && <section class="block">
+          <h2>Program pobytu</h2>
+          <ul class="program-list">{program.map((p) => <li class={p.date ? '' : 'note-line'}>{p.date && <span class="pdate">{p.date}</span>}{p.text}</li>)}</ul>
+        </section>}
+
+        {z.turnaj.length > 0 && <section class="block">
+          <h2>Turnaj</h2>
+          <ul class="ticks clean">{z.turnaj.map((l) => <li>{l}</li>)}</ul>
+        </section>}
+
+        {hotel && <section class="block">
+          <h2>Ubytování</h2>
+          {hotel.logo && <span class="logo-circle" style="float:right;width:84px;height:84px;margin-left:16px"><img src={hotel.logo} alt={`Logo ${hotel.name}`} /></span>}
+          <p><strong><a href={`/hotely/${hotel.slug}/`}>{hotel.name}</a></strong> {hotel.stars && <span class="stars">{'★'.repeat(hotel.stars)}</span>}{z.strava && <>, {z.strava}</>}</p>
+          {hotel.popis && <p>{hotel.popis}</p>}
+          <p><a href={`/hotely/${hotel.slug}/`}>Více o hotelu</a>{hotel.map && <> · <a href={hotel.map} target="_blank" rel="noopener">Mapa</a></>}</p>
+        </section>}
+
+        {z.lety.length > 0 && <section class="block">
+          <h2>Doprava</h2>
+          <ul class="clean">{z.lety.map((l) => <li style="padding:4px 0">{l}</li>)}</ul>
+        </section>}
+
+        <section class="block" id="cena">
+          <h2>Cena</h2>
+          <table class="pricetable">
+            {visibleRows.map(([label, v, total]) => <tr class={total ? 'total' : ''}><td>{label}</td><td>{czk(v)}</td></tr>)}
+          </table>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:24px">
+            {z.obsahuje.length > 0 && <div><h3>Cena obsahuje</h3><ul class="ticks clean">{z.obsahuje.map((l) => <li>{l}</li>)}</ul></div>}
+            {z.neobsahuje.length > 0 && <div><h3>Cena neobsahuje</h3><ul class="crosses clean">{z.neobsahuje.map((l) => <li>{l}</li>)}</ul></div>}
+          </div>
+        </section>
+
+      </div>}
+
+      <aside class="aside" id="poptavka">
+        {!z.probehly && <div class="countdown" data-start={startIso}>
+          <div class="cd-title">Do odjezdu zbývá</div>
+          <div class="cd-grid">
+            <div><b data-cd="d">–</b><span>dní</span></div>
+            <div><b data-cd="h">–</b><span>hodin</span></div>
+            <div><b data-cd="m">–</b><span>minut</span></div>
+            <div><b data-cd="s">–</b><span>sekund</span></div>
+          </div>
+        </div>}
+        {z.probehly && <div class="eyebrow">Zájezd proběhl</div>}
+        {(c.totDouble || c.double) > 0
+          ? <><div class="price" style="font-size:1.8rem">{czk(c.totDouble || c.double)}</div>
+              <p class="muted" style="margin:0 0 16px">{z.probehly ? 'cena ' : ''}za osobu ve dvoulůžkovém pokoji{c.letenka ? ', vč. letenky' : ''}</p></>
+          : <><div class="price" style="font-size:1.5rem">Cena v letáku</div>
+              <p class="muted" style="margin:0 0 16px">Napište nám a pošleme podrobnosti i aktuální dostupnost.</p></>}
+        {z.uzaverkaProsla && !z.probehly && <p class="note">Uzávěrka přihlášek proběhla. Napište nám, zda je ještě volné místo.</p>}
+        {embed
+          ? <><a class="btn btn-primary" style="width:100%;justify-content:center" href={`${stranka}#poptavka`}>{z.probehly ? 'Chci podobný zájezd' : 'Nezávazná poptávka'}</a>
+              <p class="muted" style="margin:16px 0 0">{CONTACT.firma}<br /><a href={CONTACT.telefonHref}>{CONTACT.telefon}</a><br /><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p></>
+          : z.probehly
+            ? <><p>Chcete podobný zájezd? Napište nám a připravíme termín.</p><Inquiry zajezd={`Podobný jako: ${zajezdLabel}`} compact negolfiste={c.negolfista > 0} /></>
+            : <Inquiry zajezd={zajezdLabel} compact negolfiste={c.negolfista > 0} />}
+      </aside>
+    </div>
+  </div>
+<script>
+  const cd = document.querySelector<HTMLElement>('.countdown');
+  if (cd) {
+    const start = new Date(cd.dataset.start!).getTime();
+    const el = (k: string) => cd.querySelector<HTMLElement>(`[data-cd="${k}"]`)!;
+    const lbl = (n: number, a: string, b: string, c: string) => (n === 1 ? a : n >= 2 && n <= 4 ? b : c);
+    const tick = () => {
+      let t = Math.max(0, Math.floor((start - Date.now()) / 1000));
+      if (t === 0) { cd.querySelector('.cd-title')!.textContent = 'Zájezd právě probíhá'; }
+      const d = Math.floor(t / 86400); t %= 86400;
+      const h = Math.floor(t / 3600); t %= 3600;
+      const m = Math.floor(t / 60); const s = t % 60;
+      el('d').textContent = String(d); el('d').nextElementSibling!.textContent = lbl(d, 'den', 'dny', 'dní');
+      el('h').textContent = String(h).padStart(2, '0'); el('h').nextElementSibling!.textContent = lbl(h, 'hodina', 'hodiny', 'hodin');
+      el('m').textContent = String(m).padStart(2, '0'); el('m').nextElementSibling!.textContent = lbl(m, 'minuta', 'minuty', 'minut');
+      el('s').textContent = String(s).padStart(2, '0'); el('s').nextElementSibling!.textContent = lbl(s, 'sekunda', 'sekundy', 'sekund');
+    };
+    tick(); setInterval(tick, 1000);
+  }
+</script>
+<script>
+  // „Vložit na web“: zkopíruje kód do schránky a ukáže ho i pod tlačítkem
+  document.querySelectorAll<HTMLButtonElement>('[data-embed]').forEach((btn) => {
+    const info = document.querySelector<HTMLElement>('.embed-info')!;
+    const area = info.querySelector('textarea')!;
+    const label = btn.querySelector('span')!;
+    const puvodni = label.textContent;
+    let timer = 0;
+    btn.addEventListener('click', async () => {
+      info.hidden = false;
+      let ok = true;
+      try { await navigator.clipboard.writeText(btn.dataset.embed!); }
+      catch { area.focus(); area.select(); ok = document.execCommand('copy'); }
+      info.querySelector('p')!.textContent = ok
+        ? 'Kód je zkopírovaný. Vložte ho na svůj web jako HTML a zobrazí se tam obsah tohoto zájezdu.'
+        : 'Kopírování prohlížeč nepovolil. Označte kód a zkopírujte ho ručně:';
+      if (!ok) return;
+      label.textContent = 'Zkopírováno ✓';
+      clearTimeout(timer);
+      timer = window.setTimeout(() => (label.textContent = puvodni), 2500);
+    });
+  });
+</script>

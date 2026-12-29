@@ -296,3 +296,20 @@ dialog.lightbox button { position: fixed; top: 16px; right: 20px; background: no
 .cd-grid div { background: rgba(255,255,255,.1); border-radius: 8px; padding: 8px 2px; }
 .cd-grid b { display: block; font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .cd-grid span { font-size: .72rem; opacity: .85; }
+
+/* Sdílení na detailu zájezdu a kód pro vložení na jiný web */
+.share-group { margin-left: auto; display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.share-group .fb-share { margin-left: 0; }
+.embed-share { display: inline-flex; align-items: center; gap: 6px; background: var(--deep); color: #fff; border: 0; cursor: pointer; padding: 6px 14px; border-radius: 999px; font: inherit; font-weight: 700; font-size: .9rem; }
+.embed-share:hover { background: var(--green); }
+.embed-info { margin-top: 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+.embed-info p { margin: 0 0 8px; font-weight: 600; }
+.embed-info textarea { width: 100%; font: .82rem/1.5 ui-monospace, Consolas, monospace; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px; resize: vertical; }
+@media (max-width: 560px) { .share-group { margin-left: 0; } }
+
+/* Zájezd vložený na cizím webu (/vlozit/<zajezd>/) */
+.embed-body .detail-head { padding-top: 20px; }
+.embed-body .layout { padding-top: 28px; padding-bottom: 28px; }
+.embed-body .aside { position: static; }
+.embed-foot { border-top: 1px solid var(--line); padding: 14px 0; }
+.embed-foot a { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--ink); }

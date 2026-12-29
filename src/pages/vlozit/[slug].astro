@@ -1,0 +1,34 @@
+---
+// Zájezd pro vložení na cizí web přes <iframe>: jen hlavní obsah, bez menu a patičky
+import '../../styles/global.css';
+import ZajezdDetail from '../../components/ZajezdDetail.astro';
+import { vsechnyZajezdy, termin, titulZajezdu, type Zajezd } from '../../lib/data';
+
+export function getStaticPaths() {
+  return vsechnyZajezdy.map((z) => ({ params: { slug: z.slug }, props: { z } }));
+}
+const { z } = Astro.props as { z: Zajezd };
+---
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${titulZajezdu(z)} ${termin(z)} | Epic Travel`}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <base target="_blank" />
+  </head>
+  <body class="embed-body">
+    <main><ZajezdDetail z={z} embed /></main>
+    <footer class="wrap"><div class="embed-foot"><a href={new URL(`/zajezdy/${z.slug}/`, Astro.site).href}><img src="/logo.png" alt="" width="36" height="36" />Celý zájezd na EpicTravel.cz</a></div></footer>
+    <script>
+      // hlásí svou výšku stránce, na které je vložený (čte ji /embed.js)
+      if (window.parent !== window) {
+        const send = () => window.parent.postMessage({ epictravel: 'height', height: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
+        new ResizeObserver(send).observe(document.body);
+        window.addEventListener('message', (e) => { if (e.source === window.parent && e.data?.epictravel === 'ping') send(); });
+      }
+    </script>
+  </body>
+</html>

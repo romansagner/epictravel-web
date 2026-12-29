@@ -42,3 +42,9 @@ Hosting: Cloudflare Workers (statické soubory, `wrangler.jsonc`). Build command
 - Obrázek vpravo/vlevo: do popisku obrázku přidej `|vpravo`, `|vlevo` nebo `|sirka`, např. `![Hřiště Arzaga|vpravo](/blog/arzaga.jpg)`.
 - Galerie: několik obrázků těsně pod sebou (bez prázdného řádku).
 - Položka Blog se v menu ukáže, až bude zveřejněný aspoň jeden článek.
+
+## Vložení zájezdu na jiný web
+
+- Tlačítko **Vložit na web** na detailu zájezdu zkopíruje HTML kód (`<iframe>` + `embed.js`). Na cizím webu se zobrazí obsah zájezdu ze stránky `/vlozit/<adresa-zajezdu>/`, vždy s aktuálními daty.
+- `public/embed.js` přizpůsobí výšku rámečku obsahu. Když cizí web skripty nepovolí, rámeček má pevnou výšku a posuvník.
+- Kód odkazuje na adresu zájezdu (země, destinace, měsíc). Když se v Excelu změní, vložený kód je třeba zkopírovat znovu.
